@@ -2,6 +2,7 @@ import { type ErrorCode, errorEnvelopeSchema } from "@withgauge/api-schemas";
 import { CLI_VERSION, USER_AGENT } from "../version";
 import { readConfig } from "./config";
 import { resolveToken } from "./credentials";
+import { agentHeaderValue } from "./detectAgent";
 import {
   assertTrustedOrigin,
   RefreshError,
@@ -181,9 +182,11 @@ export class ApiClient {
         { needsAccount: true },
       );
     }
+    const agent = agentHeaderValue(process.env);
     return {
       ...(this.token ? { Authorization: `Bearer ${this.token}` } : {}),
       "User-Agent": USER_AGENT,
+      ...(agent ? { "X-Gauge-Agent": agent } : {}),
       Accept: "application/json",
       ...extra,
     };

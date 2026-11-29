@@ -24,3 +24,10 @@ export function detectAgent(
 export function detectSkillAgent(env: NodeJS.ProcessEnv): string | undefined {
   return Object.entries(SKILL_AGENTS).find(([name]) => env[name])?.[1];
 }
+
+/** Value for the `X-Gauge-Agent` request header: a fixed name for the coding
+ * agent running the CLI, "other" for the generic AI_AGENT marker, or
+ * undefined (no header). A missing TTY alone is not treated as an agent. */
+export function agentHeaderValue(env: NodeJS.ProcessEnv): string | undefined {
+  return detectSkillAgent(env) ?? (env.AI_AGENT ? "other" : undefined);
+}

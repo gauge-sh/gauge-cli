@@ -1,6 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { detectAgent, detectSkillAgent } from "./detectAgent";
+import {
+  agentHeaderValue,
+  detectAgent,
+  detectSkillAgent,
+} from "./detectAgent";
+
+test("agent header carries only a fixed agent name", () => {
+  assert.equal(agentHeaderValue({ CLAUDECODE: "1" }), "claude-code");
+  assert.equal(agentHeaderValue({ CODEX_SANDBOX: "seatbelt" }), "codex");
+  assert.equal(agentHeaderValue({ OPENCODE: "1" }), "opencode");
+  assert.equal(agentHeaderValue({ AI_AGENT: "my-custom-agent" }), "other");
+  assert.equal(agentHeaderValue({ CLAUDECODE: "" }), undefined);
+  assert.equal(agentHeaderValue({}), undefined);
+});
 
 test("any agent marker means agent, even on a TTY", () => {
   for (const name of [
