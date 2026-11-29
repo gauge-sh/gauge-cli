@@ -11,6 +11,15 @@
   header with a fixed agent name, such as `claude-code` or `codex`, so the
   Gauge API can report agent-driven usage. No environment values are sent, and
   the header is omitted when no agent is detected.
+- Coding-agent detection now recognizes Antigravity (`agy`) and Pi. When run
+  by one of them, `gauge install-skill` installs for that agent without
+  prompts, and `gauge init` prints its agent-oriented output.
+
+### Removed
+
+- Cline is no longer detected. Under Cline, pass `--agent cline` to
+  `gauge install-skill`; without it the installer prompts, or fails if it
+  cannot prompt.
 
 ## 0.35.0 — 2026-11-20
 

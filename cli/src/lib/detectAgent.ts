@@ -7,8 +7,11 @@ const SKILL_AGENTS: Record<string, string> = {
   CODEX_CI: "codex",
   CURSOR_AGENT: "cursor",
   GEMINI_CLI: "gemini-cli",
-  CLINE_ACTIVE: "cline",
   OPENCODE: "opencode",
+  // Present in the environment of commands Antigravity (agy) runs.
+  ANTIGRAVITY_CONVERSATION_ID: "antigravity",
+  // Pi's documented child-process marker.
+  PI_CODING_AGENT: "pi",
 };
 
 const AGENT_MARKERS = [...Object.keys(SKILL_AGENTS), "AI_AGENT"];
