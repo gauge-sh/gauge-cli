@@ -23,6 +23,10 @@ eval set.
     gauge eval journey list -o json                    # hosted journeys with eval counts
     gauge run list --eval <id> -o json    # its runs; gauge run get <run-id> shows verdicts
 
+## Use a test browser
+
+For a manual hosted eval with a browser-enabled Persona, run \`gauge browsers list --hosted -o json\`. Choose \`--browser fresh\` for a signed-out session or \`--browser saved:<name>\` on eval create/edit to reuse a sign-in. To prepare an account, run \`gauge browsers prepare <name> --site <https-url> --hosted\` and give the user the returned sign-in link. Save in Gauge or use \`gauge browsers save <id>\` after sign-in. Use \`--browser none\` to clear the selection. Launch with \`gauge run --eval <id> --hosted\`; when recording is available, \`gauge run get <run-id> --hosted -o json\` returns browserReplayUrl.
+
 ## Write the prompt and criteria
 
 ${AUTHORING}

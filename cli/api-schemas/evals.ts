@@ -12,6 +12,9 @@ import {
   runTriggeredBySchema,
 } from "./runs";
 
+import { testBrowserSchema } from "./testBrowser";
+export type { TestBrowser } from "./testBrowser";
+
 export const criterionSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -29,6 +32,7 @@ export type CriterionInput = z.infer<typeof criterionInputSchema>;
 
 export const evalSetSchema = z
   .object({
+    browser: testBrowserSchema.nullable().optional(),
     id: z.string(),
     suiteId: z.string().nullable(),
     journey: z.object({ id: z.string(), name: z.string() }).nullable(),
@@ -86,6 +90,7 @@ export type ListEvalSetsResponse = z.infer<typeof listEvalSetsResponseSchema>;
 
 export const createEvalSetBodySchema = z
   .object({
+    browser: testBrowserSchema.nullable().optional(),
     name: z.string().min(1),
     promptText: z.string().min(1),
     criteria: z.array(criterionInputSchema).min(1),
@@ -99,6 +104,7 @@ export type CreateEvalSetBodyInput = z.input<typeof createEvalSetBodySchema>;
 
 export const updateEvalSetBodySchema = z
   .object({
+    browser: testBrowserSchema.nullable().optional(),
     name: z.string().min(1).optional(),
     promptText: z.string().min(1).optional(),
     criteria: z.array(criterionInputSchema).min(1).optional(),

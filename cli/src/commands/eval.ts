@@ -76,7 +76,8 @@ export function register(program: Command): void {
         "consumer repository (default: empty locally, Gauge scaffold hosted)",
       )
       .option("--ref <ref>", "branch, tag, or commit (with --repo)")
-      .option("--persona <profileId>", "persona profile id"),
+      .option("--persona <profileId>", "persona profile id")
+      .option("--browser <selection>", "hosted test browser: fresh, saved:<name>, or none"),
   )
     .option(
       "--criterion <spec>",
@@ -122,7 +123,8 @@ export function register(program: Command): void {
         "use an empty workspace locally or the default scaffold hosted",
       )
       .option("--persona <profileId>", "set the persona profile id")
-      .option("--clear-persona", "use the default persona"),
+      .option("--clear-persona", "use the default persona")
+      .option("--browser <selection>", "hosted test browser: fresh, saved:<name>, or none"),
   )
     .option(
       "--criterion <spec>",

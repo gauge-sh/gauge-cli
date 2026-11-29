@@ -40,6 +40,7 @@ const GROUPS: [string, Record<string, string>][] = [
     "Hosted tools (Gauge account)",
     {
       personas: "Manage simulated-user personas",
+      browsers: "Manage shared test browsers for hosted runs",
       skills: "Manage agent skills",
       mcp: "Manage MCP servers",
       optimizations: "Edit what agents read and rerun their sessions",

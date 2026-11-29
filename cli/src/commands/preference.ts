@@ -122,6 +122,7 @@ export function register(program: Command): void {
   addRunSettingsCreateOptions(
     preference
       .command("create")
+      .option("--browser <selection>","hosted test browser: fresh, saved:<name>, or none")
       .description("Create a preference prompt")
       .requiredOption("--name <name>", "name")
       .option("--text <text>", "prompt text inline")
@@ -164,6 +165,7 @@ export function register(program: Command): void {
   addRunSettingsEditOptions(
     preference
       .command("edit <id>")
+      .option("--browser <selection>","hosted test browser: fresh, saved:<name>, or none")
       .description(
         "Update a preference prompt. Omitted flags keep their value.",
       )
