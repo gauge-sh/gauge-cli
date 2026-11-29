@@ -252,6 +252,7 @@ function detailLines(run: RunDetail): [string, string][] {
     ["Exit reason", run.exitReason ?? "—"],
     ["Failure reason", run.failureReason ?? "—"],
     ["Cancel requested", run.cancelRequested ? "yes" : "no"],
+    ...(run.browserReplayUrl ? [["Browser replay", run.browserReplayUrl] as [string, string]] : []),
     ["Diff", run.hasDiff ? `yes (gauge run diff ${run.id})` : "no"],
     ...forkLines(run),
     ...run.criterionResults.map((c): [string, string] => [

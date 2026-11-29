@@ -1,3 +1,4 @@
+import { browserFromFlag } from "./testBrowser";
 import type { CliRuleAuthorInput } from "@withgauge/api-schemas/cli-rules";
 import {
   isLocal,
@@ -108,6 +109,7 @@ function printDetail(v: VisibilityPrompt, local: boolean): void {
     `market:  ${v.market ? `${v.market.name} (${v.market.slug})` : "(none)"}`,
   );
   console.log(`tags:    ${v.tags.join(", ") || "(none)"}`);
+  if (v.browser) console.log("browser:", v.browser.kind === "fresh" ? "fresh" : "saved:" + v.browser.name);
   if (v.tracked !== undefined)
     console.log(`tracked: ${v.tracked ? "yes" : "no"}`);
   console.log(`runs:    ${v.runCount} (last: ${v.lastRunAt ?? "never"})`);
@@ -170,6 +172,7 @@ export type PreferenceCreateOpts = RunSettingsCreateOpts & {
   market?: string;
   tag: string[];
   tracked?: boolean;
+  browser?: string;
 };
 
 function rejectPromptCadence(cadence: string | undefined): void {
@@ -221,6 +224,7 @@ export async function createPreferencePrompt(
   if (opts.persona !== undefined && isLocal(cmd))
     throw new CliError("usage", "Personas require hosted Gauge");
   const body: visibility.CreateVisibilityPromptBodyInput = {
+    ...(opts.browser !== undefined && { browser: browserFromFlag(cmd, opts.browser) }),
     name: opts.name,
     promptText: readPromptText(opts),
     kind: parseKind(opts.kind),
@@ -260,6 +264,7 @@ export type PreferenceEditOpts = RunSettingsEditOpts & {
   tag: string[];
   clearTags?: boolean;
   tracked?: boolean;
+  browser?: string;
   persona?: string;
   defaultPersona?: boolean;
 };
@@ -287,6 +292,7 @@ export async function editPreferencePrompt(
     : undefined;
 
   const body: visibility.UpdateVisibilityPromptBody = {
+    ...(opts.browser !== undefined && { browser: browserFromFlag(cmd, opts.browser) }),
     ...runSettingsPatchFromOpts(opts, existing?.lifecycle),
   };
   if (opts.name !== undefined) body.name = opts.name;

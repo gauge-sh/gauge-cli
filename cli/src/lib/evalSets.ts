@@ -1,3 +1,4 @@
+import { browserFromFlag } from "./testBrowser";
 import type { CliRuleAuthorInput } from "@withgauge/api-schemas/cli-rules";
 import {
   isLocal,
@@ -120,6 +121,10 @@ function printDetail(e: EvalSet): void {
   console.log(`journey:  ${e.journey?.name ?? "(no journey)"}`);
   console.log(`repo:     ${repoLabel(e)}`);
   console.log(`persona:  ${e.profile ? e.profile.name : "(default persona)"}`);
+  if (e.browser) {
+    const selection = e.browser.kind === "fresh" ? "fresh" : `saved:${e.browser.name}`;
+    console.log(`browser:  ${selection}`);
+  }
   console.log(`tags:     ${e.tags.join(", ") || "(none)"}`);
   console.log(`cadence:  ${cadenceLabel(e.cadence)}`);
   console.log(`samples:  ${e.sampleCount}`);
@@ -172,6 +177,7 @@ export async function getEvalSet(cmd: Command, id: string): Promise<void> {
 }
 
 export type EvalSetCreateOpts = OwnedConfigCreateOpts & {
+  browser?: string;
   name: string;
   text?: string;
   file?: string;
@@ -198,6 +204,9 @@ export async function createEvalSet(
       "at least one --criterion (or --criteria-file) is required",
     );
   const body: evals.CreateEvalSetBodyInput = {
+    ...(opts.browser !== undefined && {
+      browser: browserFromFlag(cmd, opts.browser),
+    }),
     name: opts.name,
     promptText: readPromptText(opts),
     ...ownedConfigFromOpts(opts),
@@ -226,6 +235,7 @@ export async function createEvalSet(
 }
 
 export type EvalSetEditOpts = OwnedConfigEditOpts & {
+  browser?: string;
   name?: string;
   text?: string;
   file?: string;
@@ -259,6 +269,8 @@ export async function editEvalSet(
     opts,
     existing?.lifecycle,
   );
+  if (opts.browser !== undefined)
+    body.browser = browserFromFlag(cmd, opts.browser);
   if (opts.name !== undefined) body.name = opts.name;
   if (opts.text !== undefined || opts.file !== undefined)
     body.promptText = readPromptText(opts);

@@ -9,6 +9,7 @@ import { CliError } from "../lib/client";
 import { evalSetRow } from "../lib/evalSets";
 import { preferencePromptRow } from "../lib/preferencePrompts";
 import { register as registerRun } from "./run";
+import { register as registerBrowsers } from "./browsers";
 import { register as registerEval } from "./eval";
 import { register as registerPreference } from "./preference";
 
@@ -52,6 +53,7 @@ function program(): Command {
     .exitOverride();
   registerRun(root);
   registerEval(root);
+  registerBrowsers(root);
   registerPreference(root);
   return root;
 }
@@ -84,6 +86,24 @@ async function usageError(args: string[], mode?: string): Promise<string> {
 }
 
 describe("gauge eval and gauge preference", () => {
+  it("discovers browsers, selects a saved browser and clears it", async (t) => {
+    const requests = useApi(t);
+    await gauge(["browsers", "list"]);
+    await gauge(["eval", "edit", "e1", "--browser", "saved:staging"]);
+    await gauge(["eval", "edit", "e1", "--browser", "none"]);
+    assert.match(requests[0].url, /\/test-browsers$/);
+    assert.deepEqual(requests[1].body, { browser: { kind: "saved", name: "staging" } });
+    assert.deepEqual(requests[2].body, { browser: null });
+    assert.match(await usageError(["eval", "edit", "e1", "--browser", "fresh"], "--local"), /hosted/);
+  });
+
+  it("manages shared browsers and selects one on a preference",async(t)=>{
+    const requests=useApi(t);
+    await gauge(["browsers","prepare","staging","--site","https://example.test"]);
+    for(const op of ["save","discard","remove"]) await gauge(["browsers",op,"b1"]);
+    await gauge(["preference","edit","p1","--browser","saved:staging"]);
+    assert.deepEqual(requests.map(r=>r.body),[{action:"prepare",name:"staging",site:"https://example.test"},{action:"save",id:"b1"},{action:"discard",id:"b1"},{action:"remove",id:"b1"},{browser:{kind:"saved",name:"staging"}}]);
+  });
   it("routes each command to its own API", async (t) => {
     const requests = useApi(t, { id: "x", tags: [] });
     await gauge(["eval", "get", "e1"]);

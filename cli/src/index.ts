@@ -25,6 +25,7 @@ import * as onboard from "./commands/onboard";
 import * as optimizations from "./commands/optimizations";
 import * as org from "./commands/org";
 import * as orgs from "./commands/orgs";
+import * as browsers from "./commands/browsers";
 import * as personas from "./commands/personas";
 import * as preference from "./commands/preference";
 import * as query from "./commands/query";
@@ -109,6 +110,7 @@ for (const group of [
   watch,
   evalCommand,
   preference,
+  browsers,
   personas,
   skills,
   mcp,

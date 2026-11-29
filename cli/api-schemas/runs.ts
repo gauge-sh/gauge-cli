@@ -161,6 +161,7 @@ export const runDetailSchema = runListItemSchema
     funding: z.string(),
     usage: z.unknown().nullable(),
     hasDiff: z.boolean(),
+    browserReplayUrl: z.string().url().optional(),
     claimedAt: z.string().nullable(),
     criterionResults: z.array(
       z.object({

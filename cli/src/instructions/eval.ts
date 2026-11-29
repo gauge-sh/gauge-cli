@@ -8,13 +8,9 @@ description: Write, save, place in an agent journey, edit, and schedule eval set
 
 # Eval sets
 
-An eval set groups sessions under a stable identity and an editable prompt,
-criteria, and default settings: did the agent succeed? Local measurements live
-in this workspace's SQLite database; hosted measurements live in the organization,
-each under the agent journey it measures (the goal an agent has with the product).
-IDs are independent of names, directory paths, and Git commits.
-\`gauge run --eval <id>\` launches one. Committed cases in gauge-cases/ need no
-eval set.
+An eval set groups sessions by the prompt, criteria, and defaults used to measure success.
+Local evals live in workspace SQLite. Hosted evals live in the organization and can belong to an agent journey.
+Launch with \`gauge run --eval <id>\`. The ID survives renames, moves, and commits. Cases in gauge-cases/ can run independently.
 
 ## Find and read
 
@@ -22,6 +18,10 @@ eval set.
     gauge eval get <id> -o json
     gauge eval journey list -o json                    # hosted journeys with eval counts
     gauge run list --eval <id> -o json    # its runs; gauge run get <run-id> shows verdicts
+
+## Use a test browser
+
+For a manual hosted eval with a browser-enabled Persona, run \`gauge browsers list --hosted -o json\`. Choose \`--browser fresh\` for a signed-out session or \`--browser saved:<name>\` on eval create/edit to reuse a sign-in. To prepare an account, run \`gauge browsers prepare <name> --site <https-url> --hosted\` and give the user the returned sign-in link. Save in Gauge or use \`gauge browsers save <id>\` after sign-in. Use \`--browser none\` to clear the selection. Launch with \`gauge run --eval <id> --hosted\`; when recording is available, \`gauge run get <run-id> --hosted -o json\` returns browserReplayUrl.
 
 ## Write the prompt and criteria
 

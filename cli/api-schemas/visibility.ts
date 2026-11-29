@@ -1,3 +1,4 @@
+import { testBrowserSchema } from "./testBrowser";
 import { z } from "zod";
 import {
   runVisibilityBodySchema,
@@ -43,6 +44,7 @@ export const visibilityPromptSchema = visibilityPromptSettingsSchema.extend({
   runCount: z.number().int(),
   lastRunAt: z.string().nullable(),
   scenarios: z.array(visibilityScenarioSchema),
+  browser: testBrowserSchema.nullable().optional(),
   tracked: z.boolean().optional(),
 });
 export type VisibilityPrompt = z.infer<typeof visibilityPromptSchema>;
@@ -72,6 +74,7 @@ export const createVisibilityPromptBodySchema = z
     lifecycle: visibilityPromptSettingsInputShape.lifecycle,
     cadence: visibilityPromptSettingsInputShape.cadence,
     sampleCount: visibilityPromptSettingsInputShape.sampleCount,
+    browser: testBrowserSchema.nullable().optional(),
     tracked: z.boolean().optional(),
     scenarios: z.array(visibilityScenarioInputSchema).optional().default([]),
   })
@@ -93,6 +96,7 @@ export const updateVisibilityPromptBodySchema = z
     marketId: z.string().nullish(),
     tags: z.array(z.string()).optional(),
     ...visibilityPromptSettingsPatchShape,
+    browser: testBrowserSchema.nullable().optional(),
     tracked: z.boolean().optional(),
     scenarios: z.array(visibilityScenarioInputSchema).optional(),
   })

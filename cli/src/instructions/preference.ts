@@ -21,6 +21,8 @@ in gauge-cases/ need no preference prompt.
 
 Read \`gauge instructions session-analysis\` to analyze the sessions.
 
+For manual hosted prompts, use \`--browser fresh\`, \`--browser saved:<name>\`, or \`--browser none\` on create or edit. Discover shared names with \`gauge browsers list\`.
+
 ## Write the prompt
 
 - Understand the product, its use cases, and relevant competitors before drafting.
