@@ -7,6 +7,19 @@
 - `gauge run insight <id>` prints the session outline for a hosted run: the
   parts of the session in order, each with its seq range. `--json` includes it
   as `analysis.outline`. A run without an outline prints as before.
+- Gauge API requests made inside a coding agent send an `X-Gauge-Agent`
+  header with a fixed agent name, such as `claude-code` or `codex`, so the
+  Gauge API can report agent-driven usage. No environment values are sent, and
+  the header is omitted when no agent is detected.
+- Coding-agent detection now recognizes Antigravity (`agy`) and Pi. When run
+  by one of them, `gauge install-skill` installs for that agent without
+  prompts, and `gauge init` prints its agent-oriented output.
+
+### Removed
+
+- Cline is no longer detected. Under Cline, pass `--agent cline` to
+  `gauge install-skill`; without it the installer prompts, or fails if it
+  cannot prompt.
 
 ## 0.35.0 — 2026-11-20
 

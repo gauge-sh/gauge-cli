@@ -370,8 +370,9 @@ describe("gauge run", () => {
       CODEX_CI: process.env.CODEX_CI,
       CURSOR_AGENT: process.env.CURSOR_AGENT,
       GEMINI_CLI: process.env.GEMINI_CLI,
-      CLINE_ACTIVE: process.env.CLINE_ACTIVE,
       OPENCODE: process.env.OPENCODE,
+      ANTIGRAVITY_CONVERSATION_ID: process.env.ANTIGRAVITY_CONVERSATION_ID,
+      PI_CODING_AGENT: process.env.PI_CODING_AGENT,
     };
     t.after(() => {
       process.chdir(cwd);

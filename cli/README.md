@@ -181,6 +181,15 @@ source IP to the receiving infrastructure; event properties mask IP addresses,
 disable GeoIP enrichment, and disable person-profile creation. Requests
 identify themselves with a `gauge-cli/<version>` User-Agent.
 
+Gauge API requests also send the same User-Agent. When the CLI runs inside a
+coding agent, they add an `X-Gauge-Agent` header so the Gauge API can report
+agent-driven usage. The header carries only a fixed agent name: `claude-code`,
+`codex`, `cursor`, `gemini-cli`, `opencode`, `antigravity` or `pi`. It is
+`other` when only the generic `AI_AGENT` variable is set. The name is chosen
+from which of those agents' environment variables is present, and no variable
+values are sent. The header is omitted when no agent is detected. Output that
+is not a terminal is not treated as a sign of an agent.
+
 Preferences live in `~/.config/gauge/telemetry.json` and the UUID in
 `~/.config/gauge/telemetry-id` (respecting `XDG_CONFIG_HOME`). They are shared
 across repositories, independently of each repository's `.gauge/` results.
