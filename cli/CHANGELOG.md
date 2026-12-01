@@ -2,7 +2,14 @@
 
 ## Unreleased
 
+## 0.36.0 — 2026-11-30
+
 ### Added
+
+- Manage shared test browsers with `gauge browsers list|prepare|save|discard|remove`.
+  Open the sign-in link from `prepare`, then save the browser for your organization.
+  Hosted evaluations and preference prompts accept `--browser fresh`,
+  `--browser saved:<name>`, or `--browser none`.
 
 - `gauge run insight <id>` prints the session outline for a hosted run: the
   parts of the session in order, each with its seq range. `--json` includes it
