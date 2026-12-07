@@ -5,6 +5,7 @@ import * as apiKeys from "./commands/apiKeys";
 import * as auth from "./commands/auth";
 import * as billing from "./commands/billing";
 import * as brands from "./commands/brands";
+import * as changelog from "./commands/changelog";
 import * as chat from "./commands/chat";
 import * as cleanup from "./commands/cleanup";
 import * as configCommand from "./commands/config";
@@ -97,6 +98,7 @@ for (const group of [
   localRuntime,
   cleanup,
   update,
+  changelog,
   auth,
   init,
   installSkill,

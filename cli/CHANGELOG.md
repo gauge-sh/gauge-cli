@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- `gauge changelog` shows the changelog entries for CLI versions newer than
+  the installed one. `--all` shows every release, and `-o json` includes the
+  installed and latest versions. `gauge --help` and `gauge feedback --help`
+  tell you to run it before you report a problem.
+
 ## 0.36.0 — 2026-11-30
 
 ### Added

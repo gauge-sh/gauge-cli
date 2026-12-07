@@ -89,6 +89,7 @@ const GROUPS: [string, Record<string, string>][] = [
       config: "Manage local CLI config",
       telemetry: "Enable or disable anonymous CLI usage telemetry",
       update: "Update to the latest version",
+      changelog: "Changes in newer versions",
       feedback: "Send feedback to the Gauge team",
     },
   ],
@@ -204,6 +205,7 @@ export function formatRootHelp(program: Command, helper: Help): string {
     ...formatIntro(
       [
         "Gauge strongly recommends the gauge-agents skill for coding agents: `gauge install-skill`. It makes Gauge workflow guidance discoverable in future sessions.",
+        "Before you report a problem, run `gauge changelog`: a newer version may fix it.",
         ...header(state, undefined, true),
       ],
       helper,
