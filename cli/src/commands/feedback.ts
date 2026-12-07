@@ -19,6 +19,10 @@ export function register(program: Command): void {
         .default("other"),
     )
     .option("--command <command>", "the gauge command the feedback is about")
+    .addHelpText(
+      "after",
+      "\nBefore you report a problem, run `gauge changelog`. It lists the changes in versions newer than yours. If one fixes the problem, run `gauge update`.",
+    )
     .action(
       async (
         opts: {
