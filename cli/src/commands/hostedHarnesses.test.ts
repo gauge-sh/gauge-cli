@@ -15,7 +15,10 @@ import { planLocal } from "../lib/localExecutor";
 import { loadLocalRunDefinition } from "../lib/localRunInputs";
 import { register } from "./run";
 
-const agents = [{ agent: "ANTIGRAVITY", models: ["gemini-3.1-pro-preview"] }];
+const agents = [
+  { agent: "ANTIGRAVITY", models: ["gemini-3.1-pro-preview"] },
+  { agent: "CURSOR", models: ["composer-2.5"] },
+];
 
 function program() {
   const command = new Command()
@@ -26,7 +29,7 @@ function program() {
   return command;
 }
 
-test("hosted saved eval and preference launches forward Antigravity overrides", async (t) => {
+test("hosted saved eval and preference launches forward hosted harness overrides", async (t) => {
   const calls: { path: string; body: unknown }[] = [];
   t.mock.method(ApiClient.prototype, "post", async (path: string, body: unknown) => {
     calls.push({ path, body });
@@ -36,7 +39,7 @@ test("hosted saved eval and preference launches forward Antigravity overrides", 
   for (const source of ["eval", "preference"]) {
     await program().parseAsync([
       "--org", "8c7f0e1a-1111-4222-8333-944455556666", "-o", "json", "run", `--${source}`, "saved-1",
-      "--agent", "antigravity:gemini-3.1-pro-preview", "--yes",
+      "--agent", "antigravity:gemini-3.1-pro-preview", "--agent", "cursor:composer-2.5", "--yes",
     ], { from: "user" });
   }
   assert.deepEqual(calls.map(({ path }) => path), [
@@ -47,7 +50,7 @@ test("hosted saved eval and preference launches forward Antigravity overrides", 
   assert.deepEqual(runVisibilityBodySchema.parse(calls[1].body).agents, agents);
 });
 
-test("Antigravity cases load, preview and launch hosted, and refuse local execution", async (t) => {
+test("Hosted harness cases load, preview and launch hosted, and refuse local execution", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "gauge-antigravity-"));
   const previous = process.cwd();
   t.after(async () => {
@@ -58,7 +61,8 @@ test("Antigravity cases load, preview and launch hosted, and refuse local execut
   await writeFile(join(root, "task.md"), [
     "---", "criteria:", "  - name: Works", "    rubric: Task completed",
     "config:", "  agents:", "    - agent: ANTIGRAVITY",
-    "      models: [gemini-3.1-pro-preview]", "---", "Do the task.",
+    "      models: [gemini-3.1-pro-preview]", "    - agent: CURSOR",
+    "      models: [composer-2.5]", "---", "Do the task.",
   ].join("\n"));
   process.chdir(root);
 
@@ -74,12 +78,16 @@ test("Antigravity cases load, preview and launch hosted, and refuse local execut
       config: { agents },
     }],
   }));
-  await assert.rejects(planLocal(loaded.definition), (error: unknown) => {
-    assert.ok(error instanceof CliError);
-    assert.match(error.message, /ANTIGRAVITY cannot run locally/);
-    assert.match(error.hint!, /--hosted/);
-    return true;
-  });
+  const item = loaded.definition.cases[0];
+  for (const target of item.config.agents) {
+    const definition = { ...loaded.definition, cases: [{ ...item, config: { ...item.config, agents: [target] } }] };
+    await assert.rejects(planLocal(definition), (error: unknown) => {
+      assert.ok(error instanceof CliError);
+      assert.ok(error.message.includes(`${target.agent} cannot run locally`));
+      assert.match(error.hint!, /--hosted/);
+      return true;
+    });
+  }
 
   const calls: { path: string; body: unknown }[] = [];
   t.mock.method(ApiClient.prototype, "post", async (path: string, body: unknown) => {

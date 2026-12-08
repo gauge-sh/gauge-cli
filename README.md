@@ -47,9 +47,10 @@ and ask it to get started, or follow the steps below in the project you want to
 improve.
 
 You need Node.js **22.13+**, npm, Docker running Linux containers, and
-credentials for the agent you want to test. Gauge supports Claude Code, Codex,
+credentials for the agent you want to test. Local runs support Claude Code, Codex,
 Pi, and OpenCode. It can use native Claude/Codex logins or API keys; agent usage
-is billed through your provider or subscription.
+is billed through your provider or subscription. For hosted targets, including
+Cursor CLI when available to your organization, run `gauge models list --hosted`.
 
 ### 1. Install Gauge and its runtime
 
@@ -95,8 +96,8 @@ Hillclimbing means making a change, measuring whether it helped, and repeating.
    Each test agent sees the task and configured inputs within its sandbox.
    Local mode supports Skills, SDKs, CLIs, and files. Hosted compute adds support for
    docs, authenticated MCPs, and authenticated APIs.
-3. **Find friction.** Gauge normalizes events from Claude Code, Codex, Pi, and
-   OpenCode into consistent transcripts. In local mode, your agent reads the evidence,
+3. **Find friction.** Gauge displays agent events in a consistent session transcript.
+   In local mode, your agent reads the evidence,
    checks the outcome against the criteria, and identifies what slowed or
    blocked the task. It publishes structured Findings and judgments through
    `gauge run analysis save`. In hosted mode, this analysis happens automatically after each session.

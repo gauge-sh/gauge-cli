@@ -4,6 +4,7 @@ import { agentSchema as runAgentSchema } from "./runs";
 export const SCHEDULABLE_AGENTS = [
   "CLAUDE_CODE",
   "CODEX_CLI",
+  "CURSOR",
   "PI",
   "OPENCODE",
 ] as const;
