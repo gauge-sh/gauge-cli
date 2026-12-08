@@ -34,7 +34,7 @@ Evidence-backed fixes for making your product easy for coding agents to discover
 
 ## Docs & formats
 
-- **Serve \`.md\` versions of key pages:** a substantial share of agent docs fetches request a \`.md\` URL directly. Serve clean markdown at \`.md\` routes, on \`Accept: text/markdown\`, and via \`rel="alternate"\` — \`agent-readable\` (\`npm install -D agent-readable\`, https://github.com/gauge-sh/agent-readable) handles \`.md\` routes, content negotiation, coding-agent User-Agent routing, and \`/llms.txt\`.
+- **Serve \`.md\` versions of key pages:** a substantial share of agent docs fetches request a \`.md\` URL directly. Serve clean markdown at \`.md\` routes, on \`Accept: text/markdown\`, and via \`rel="alternate"\` — \`agent-readable\` (\`npm install -D agent-readable\`) handles \`.md\` routes, content negotiation, coding-agent User-Agent routing, and \`/llms.txt\`.
 - **Put real context at the top of \`llms.txt\`:** \`llms.txt\` makes up a small but meaningful share of docs fetches — often more than API references. Open with what you do, pricing/free tier, when to pick you, and how to fetch \`.md\` pages before listing links with one-line notes.
 - **Keep key pages under 50 KB:** most coding-agent fetch tools clip responses around 50 KB. Strip nav boilerplate, trim giant JSON examples to one item, split multi-language samples, or serve markdown.
 - **Repeat key facts on top pages:** repeat what you do, pricing, and setup path on homepage, \`/pricing\`, docs home, and quickstart so each page makes sense quoted alone.
