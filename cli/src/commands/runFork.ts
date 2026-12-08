@@ -71,10 +71,25 @@ export function forkBody(
   return { kind: "new_message", beforeSeq, message: opts.message };
 }
 
+/** A note when the fork starts earlier than the step asked for: it starts at
+ * a whole model response. */
+export function forkPointNote(res: forks.ForkRunResponse): string | null {
+  const point = res.forkPoint;
+  if (!point?.moved) return null;
+  const response = point.modelTurn === null ? "" : ` (model response ${point.modelTurn})`;
+  const searches =
+    point.webSearchOffset === null
+      ? ""
+      : ` Web searches replayed from the recording: ${point.webSearchOffset}.`;
+  return `Fork starts at step ${point.liveFromSeq}${response}: step ${res.forkedBefore} is inside that response.${searches}`;
+}
+
 function printFork(res: forks.ForkRunResponse): void {
   console.log(
     `Forked ${res.sourceRunId} before seq ${res.forkedBefore}: new run ${res.runId}`,
   );
+  const note = forkPointNote(res);
+  if (note) console.log(note);
   if (res.change) {
     const { linesBefore, linesAfter, retainedPercent, hunks } = res.change;
     console.log(
