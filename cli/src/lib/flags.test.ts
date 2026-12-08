@@ -55,8 +55,9 @@ describe("parseAgentSpec", () => {
     assert.throws(() => parseAgentSpec("copilot:m1"), CliError);
   });
 
-  it("rejects cursor — never provisioned, would silently never run", () => {
-    assert.throws(() => parseAgentSpec("cursor"), /not schedulable/);
+  it("accepts Cursor with a catalog model or its hosted default", () => {
+    assert.deepEqual(parseAgentSpec("cursor:composer-2.5"), { agent: "CURSOR", models: ["composer-2.5"] });
+    assert.deepEqual(parseAgentSpec("CURSOR"), { agent: "CURSOR", models: [] });
   });
 
   it("rejects a colon with nothing after it", () => {

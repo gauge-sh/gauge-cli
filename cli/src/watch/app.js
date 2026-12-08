@@ -105,7 +105,7 @@ function renderFilters() {
   });
 }
 
-var AGENTS = { CLAUDE_CODE: "Claude Code", CODEX_CLI: "Codex", OPENCODE: "OpenCode", PI: "Pi" };
+var AGENTS = { CLAUDE_CODE: "Claude Code", CODEX_CLI: "Codex", CURSOR: "Cursor", OPENCODE: "OpenCode", PI: "Pi" };
 function agentName(a) { return AGENTS[a] || a; }
 
 function splitCase(path) {

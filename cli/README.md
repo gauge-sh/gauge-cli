@@ -663,6 +663,14 @@ does not freeze a future CI artifact or deployment: preparation records the
 actual artifacts and receipts when the request runs. Launches use the ordinary
 organization permissions, execution limits, and credits.
 
+### Cursor CLI (hosted)
+
+Run `gauge models list --hosted` to see whether Cursor CLI is available to your
+organization. When it lists Composer 2.5, select it for a saved eval with
+`gauge run --eval <id> --agent cursor:composer-2.5 --hosted`. In Markdown
+cases and JSON specs, use `agent: CURSOR` and `models: [composer-2.5]`.
+Gauge provides the Cursor credential for hosted runs.
+
 ### Antigravity (hosted)
 
 Antigravity is available to organizations enrolled in Antigravity access. Run

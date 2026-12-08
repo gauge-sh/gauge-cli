@@ -73,13 +73,7 @@ export function parseAgentSpec(raw: string): {
   if (!agent) {
     throw new CliError(
       "usage",
-      `unknown agent "${name}" in --agent "${raw}" (expected: claude-code, codex, pi, opencode, or antigravity, optionally ":model1,model2")`,
-    );
-  }
-  if (agent === "CURSOR") {
-    throw new CliError(
-      "usage",
-      "cursor is not schedulable — presets may roster claude-code, codex, pi, opencode, and hosted antigravity",
+      `unknown agent "${name}" in --agent "${raw}" (expected: claude-code, codex, cursor, pi, opencode, or antigravity, optionally ":model1,model2")`,
     );
   }
   const models =
