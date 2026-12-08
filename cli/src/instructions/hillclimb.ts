@@ -27,8 +27,8 @@ Ask only for decisions that affect the test. For narrow requests, use just the r
    evidence. Locally your coding agent publishes structured analysis; hosted runs provide
    analysis to inspect. Use \`gauge instructions session-analysis\`. Query current findings
    with distinct affected-session counts and analysis coverage; keep clean sessions visible.
-5. **Make a focused change and rerun.** Turn supported findings into a small hypothesis,
-   implement within the user's scope, rebuild/repack, and rerun the affected measurements.
+5. **Make a focused change and rerun.** Turn supported findings into a small hypothesis
+   (see \`gauge instructions playbook\` for common fixes), implement within the user's scope, rebuild/repack, and rerun the affected measurements.
    Keep tasks, criteria, model pins, and other fixtures fixed where possible. Identify the
    intended input change; disclose rubric corrections and other changes that limit comparison.
 6. **Compare and decide.** After runs and analysis settle, use \`gauge run compare\`

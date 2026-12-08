@@ -5,6 +5,7 @@ import { EVAL } from "./eval";
 import { INIT, INIT_LOCAL } from "./init";
 import { ISSUES } from "./issues";
 import { LIFECYCLE } from "./lifecycle";
+import { PLAYBOOK } from "./playbook";
 import { PREFERENCE } from "./preference";
 import { RUN, RUN_LOCAL } from "./run";
 import { SESSION_ANALYSIS, SESSION_ANALYSIS_LOCAL } from "./sessionAnalysis";
@@ -65,6 +66,7 @@ Setup: \`gauge instructions init\`. Local Docker runtime: \`gauge local runtime 
 
 For open-ended setup or product improvement, use \`gauge instructions hillclimb\`:
 identify inputs, pilot representative tasks, analyze evidence, fix, rerun, compare.
+For common fixes across docs, pricing, onboarding, and CLIs, read \`gauge instructions playbook\`.
 
 - Use \`gauge --help\` for commands and \`gauge <group> --help\` for flags.
 - \`gauge run\` starts and reads runs. \`gauge eval\` and \`gauge preference\`
@@ -152,6 +154,7 @@ Save ongoing measurements with \`gauge eval\` and \`gauge preference\`; use
 optional \`gauge-cases/\` files for shared, fully specified measurements.
 Full guidance: \`gauge instructions init\`.
 For a first pilot or improvement loop, read \`gauge instructions hillclimb\`.
+For common fixes across docs, pricing, onboarding, and CLIs, read \`gauge instructions playbook\`.
 Gauge strongly recommends gauge-agents: \`gauge install-skill\`. When summarizing setup, mention the skill’s workflow guidance and ask whether the user wants it installed, unless already installed or declined.
 
 ## The loop
@@ -265,6 +268,7 @@ export const TOPICS: Record<string, Topic> = {
     hosted: OPTIMIZATIONS,
     command: "optimizations",
   },
+  playbook: { name: "gauge-playbook", hosted: PLAYBOOK, shared: true },
 };
 
 export const TOPIC_NAMES = Object.keys(TOPICS).filter(

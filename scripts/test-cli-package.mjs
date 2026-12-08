@@ -42,7 +42,7 @@ try {
     assert.match(path, /^(?:package\.json|README\.md|LICENSE|dist\/[\w.-]+\.js|dist\/watch\/[\w.-]+\.(?:html|css|js|svg|png))$/, `Unexpected CLI artifact: ${path}`);
     const content = await readFile(join(installed, path), "utf8");
     assert.doesNotMatch(content,
-      /github\.com\/gauge-sh\/(?!gauge-cli(?:[\/."\s]|$)|gauge-skills(?:[\/."\s]|$))[\w.-]+|@[\w-]+\/api-schemas|\b[A-Z]{2,}-\d{2,}\b|\/api\/(?:v1\/)?admin(?:\/|\b)|\/(?:home|Users)\/(?!node\/)[A-Za-z0-9_][\w.-]*\//,
+      /github\.com\/gauge-sh\/(?!gauge-cli(?:[\/."\s]|$)|gauge-skills(?:[\/."\s]|$)|agent-readable(?:[\/.")\s]|$))[\w.-]+|@[\w-]+\/api-schemas|\b[A-Z]{2,}-\d{2,}\b|\/api\/(?:v1\/)?admin(?:\/|\b)|\/(?:home|Users)\/(?!node\/)[A-Za-z0-9_][\w.-]*\//,
       `Private or staff-only reference in public CLI artifact: ${path}`);
     if (path.endsWith(".js"))
       assert.doesNotMatch(content, /^\s*\/\/\s*(?:src\/|api-schemas\/|\.\.\/packages\/)/m,
