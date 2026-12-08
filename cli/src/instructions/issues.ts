@@ -51,7 +51,7 @@ Each issue is open, fixed, or muted. \`issues list\` shows open issues;
 
 - Rank by sessions and effect. BLOCKED and EXTRA_WORK cost agents the most.
 - Read the findings and their evidence before you name a cause.
-- Prefer issues on surfaces the org owns: its docs, skills, and CLI.
+- Prefer issues on surfaces the org owns (docs, pricing, skills, CLI); see \`gauge instructions playbook\` for common fixes.
 - Improve an issue with \`gauge optimizations create --issue <id>\`:
   \`gauge instructions optimization\`.
 `;

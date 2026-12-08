@@ -207,6 +207,7 @@ describe("gauge instructions", () => {
       "session-analysis",
       "issues",
       "optimization",
+      "playbook",
     ]);
   });
 
@@ -373,6 +374,32 @@ describe("gauge instructions", () => {
     assert.throws(
       () => resolveTopic("nope"),
       (error: { hint?: string }) => /gauge <command> -h/.test(error.hint ?? ""),
+    );
+  });
+
+  it("exposes the shared playbook topic and links core workflow modules to it", () => {
+    const hosted = instructions("playbook", state("hosted"));
+    const local = instructions("playbook", state("local"));
+    assert.match(hosted, /^---\nname: gauge-playbook\n/);
+    assert.match(local, /^---\nname: gauge-playbook\n/);
+    assert.doesNotMatch(local, /This topic is hosted only/);
+    assert.match(hosted, /gauge run web/);
+    assert.match(hosted, /gauge run commands/);
+    assert.match(hosted, /gauge run fork/);
+    assert.match(hosted, /agent-readable/);
+    assert.match(hosted, /llms\.txt/);
+    assert.match(hosted, /50 KB/);
+
+    for (const topic of ["root", "hillclimb", "issues"]) {
+      assert.match(
+        instructions(topic, state("hosted")),
+        /`gauge instructions playbook`/,
+        `${topic} links to playbook`,
+      );
+    }
+    assert.match(
+      instructions("root", state("local")),
+      /`gauge instructions playbook`/,
     );
   });
 
