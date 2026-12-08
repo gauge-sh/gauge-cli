@@ -27,7 +27,7 @@ try {
   for (const { path } of packed.files) {
     const contents = readFileSync(join(root, "packages/local", path), "utf8");
     assert.doesNotMatch(contents,
-      /github\.com\/gauge-sh\/(?!gauge-cli(?:[\/."\s]|$)|gauge-skills(?:[\/."\s]|$))[\w.-]+|@[\w-]+\/api-schemas|\b[A-Z]{2,}-\d{2,}\b|\/api\/(?:v1\/)?admin(?:\/|\b)|\/(?:home|Users)\/(?!node\/)[A-Za-z0-9_][\w.-]*\//,
+      /github\.com\/gauge-sh\/(?!gauge-cli(?:[\/."\s]|$)|gauge-skills(?:[\/."\s]|$)|agent-readable(?:[\/.")\s]|$))[\w.-]+|@[\w-]+\/api-schemas|\b[A-Z]{2,}-\d{2,}\b|\/api\/(?:v1\/)?admin(?:\/|\b)|\/(?:home|Users)\/(?!node\/)[A-Za-z0-9_][\w.-]*\//,
       `Private implementation reference in local-execution distribution: ${path}`);
   }
   const manifest = JSON.parse(readFileSync(join(root, "packages/local/package.json"), "utf8"));
