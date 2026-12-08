@@ -2,12 +2,24 @@
 
 ## Unreleased
 
+## 0.37.0 — 2026-12-08
+
 ### Added
 
+- `gauge instructions playbook` lists evidence-backed fixes for docs,
+  marketing pages, pricing, onboarding, and CLIs that help coding agents
+  discover and use your product. Other instruction topics link to it.
 - `gauge changelog` shows the changelog entries for CLI versions newer than
   the installed one. `--all` shows every release, and `-o json` includes the
   installed and latest versions. `gauge --help` and `gauge feedback --help`
   tell you to run it before you report a problem.
+
+### Changed
+
+- `gauge run fork --before` prints a note when the fork starts at an earlier
+  step. A fork starts at a whole model response, so a step inside a response
+  moves the fork to the first step of that response. The note also gives the
+  number of web searches replayed from the recording, when it is known.
 
 ## 0.36.0 — 2026-11-30
 
