@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- `gauge survey` prints Gauge's survey as instructions for your coding agent,
+  and `gauge survey submit --file answers.json` sends the answers. When you're
+  signed in, the response is tied to you and your organization, so the agent
+  doesn't ask who you are. The questions come from the server, so they're
+  always current.
+
 ## 0.37.0 — 2026-12-08
 
 ### Added

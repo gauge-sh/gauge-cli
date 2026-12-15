@@ -43,5 +43,6 @@ export type * as runs from "./runs";
 export type * as skills from "./skills";
 export type * as stats from "./stats";
 export type * as summary from "./summary";
+export * as survey from "./survey";
 export type * as tags from "./tags";
 export type * as visibility from "./visibility";
