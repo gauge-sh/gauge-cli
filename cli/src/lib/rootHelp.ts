@@ -91,6 +91,7 @@ const GROUPS: [string, Record<string, string>][] = [
       update: "Update to the latest version",
       changelog: "Changes in newer versions",
       feedback: "Send feedback to the Gauge team",
+      survey: "Answer Gauge's survey with your coding agent",
     },
   ],
 ];

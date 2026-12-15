@@ -13,6 +13,7 @@ import * as connections from "./commands/connections";
 import * as dashboards from "./commands/dashboards";
 import * as evalCommand from "./commands/eval";
 import * as feedback from "./commands/feedback";
+import * as survey from "./commands/survey";
 import * as instructions from "./commands/instructions";
 import * as init from "./commands/init";
 import * as installSkill from "./commands/installSkill";
@@ -134,6 +135,7 @@ for (const group of [
   configCommand,
   telemetry,
   feedback,
+  survey,
 ]) {
   group.register(program);
 }
