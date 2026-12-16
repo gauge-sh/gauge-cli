@@ -26,7 +26,7 @@ describe("errors", () => {
     );
   });
 
-  it("adds docs, a hint, and a feedback command to every error", () => {
+  it("adds docs, a hint, and the ask and feedback commands to every error", () => {
     const report = errorReport(
       new CliError("usage", "bad", { hint: "Do X." }),
       "run list",
@@ -37,6 +37,7 @@ describe("errors", () => {
         "error: bad",
         "Do X.",
         "Docs: https://docs.withgauge.com/agents",
+        'Stuck? gauge ask "<question>"',
         'Hit friction? gauge feedback -m "<what happened>" --kind friction --command "run list"',
         "",
       ].join("\n"),
@@ -53,6 +54,18 @@ describe("errors", () => {
       errorReport(new CliError("network", "down"), "feedback").feedback,
       undefined,
     );
+  });
+
+  it("skips the ask line for a declined confirmation, ask, and feedback", () => {
+    for (const [message, command] of [
+      ["aborted", "run"],
+      ["down", "ask"],
+      ["down", "feedback"],
+    ])
+      assert.equal(
+        errorReport(new CliError("usage", message), command).ask,
+        undefined,
+      );
   });
 
   it("keeps the feedback line in local mode, since feedback needs no account", () => {

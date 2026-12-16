@@ -2,6 +2,7 @@
 import { Command, CommanderError, Help, Option } from "commander";
 import { fileURLToPath } from "node:url";
 import * as apiKeys from "./commands/apiKeys";
+import * as ask from "./commands/ask";
 import * as auth from "./commands/auth";
 import * as billing from "./commands/billing";
 import * as brands from "./commands/brands";
@@ -96,6 +97,7 @@ program.configureOutput({ outputError: () => {} });
 
 for (const group of [
   instructions,
+  ask,
   localRuntime,
   cleanup,
   update,

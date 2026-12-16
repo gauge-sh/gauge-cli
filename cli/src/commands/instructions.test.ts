@@ -59,6 +59,14 @@ describe("gauge instructions", () => {
     }
   });
 
+  it("points to gauge ask after the instructions and help", () => {
+    for (const mode of ["local", "hosted"] as const)
+      assert.match(
+        instructions("root", state(mode)),
+        /do not answer a question, run `gauge ask "<question>"`/,
+      );
+  });
+
   it("identifies the backend and limits hosted-only topics", () => {
     for (const topic of ["root", ...TOPIC_NAMES]) {
       const hosted = documentBody(instructions(topic, state("hosted")));

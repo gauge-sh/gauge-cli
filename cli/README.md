@@ -320,6 +320,10 @@ Use `gauge instructions issues` to choose what to improve and
 `gauge instructions optimization` for the full optimization workflow.
 `gauge instructions --list` shows available topics.
 
+If the instructions and `--help` do not answer your question, run
+`gauge ask "<question>"`. It answers from the online docs and website, with
+sources, and needs no Gauge account. Do not include secrets in the question.
+
 Run `gauge --help` (or `gauge <command> --help`) for the full command set:
 run, eval, preference, models, personas, skills, mcp, repos, optimizations,
 brands, tags, issues, dashboards, members, org, provider keys,

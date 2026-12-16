@@ -17,6 +17,7 @@ const GROUPS: [string, Record<string, string>][] = [
     "Get started",
     {
       instructions: "Instructions for coding agents",
+      ask: "Ask a question about Gauge",
       init: "Initialize a Gauge workspace",
       local: "Configure local execution",
       "install-skill": "Install the Gauge agent skill",
