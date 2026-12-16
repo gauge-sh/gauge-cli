@@ -302,7 +302,11 @@ gauge instructions session-analysis
 gauge instructions --list
 gauge --help
 gauge run --help
+gauge ask "How do I cancel a running run?"
 ```
+
+`gauge ask` sends your question to Gauge and answers from the online docs and
+website. It needs no Gauge account.
 
 Use `-o json` on read commands for scripts and agent analysis. Check the runtime
 with `gauge local runtime inspect`; configure provider credentials with

@@ -9,6 +9,9 @@
   signed in, the response is tied to you and your organization, so the agent
   doesn't ask who you are. The questions come from the server, so they're
   always current.
+- `gauge ask "<question>"` answers a question about Gauge, with sources from
+  the docs and website. It needs no Gauge account. `-o json` returns `answer`
+  and `sources`. Errors, `gauge instructions`, and `gauge --help` point to it.
 
 ## 0.37.0 — 2026-12-08
 
