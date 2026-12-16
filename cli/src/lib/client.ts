@@ -1,3 +1,4 @@
+import { hideCreditNotice, noticeOrg, receiveNotice } from "./surveyNotice";
 import { type ErrorCode, errorEnvelopeSchema } from "@withgauge/api-schemas";
 import { CLI_VERSION, USER_AGENT } from "../version";
 import { readConfig } from "./config";
@@ -267,6 +268,10 @@ export class ApiClient {
         ? undefined
         : { "Content-Type": "application/json" },
     );
+    const org = method === "GET" ? noticeOrg(path) : undefined;
+    if (org) headers["X-Gauge-Survey-Org"] = org;
+    if (method === "POST" && path.startsWith("/api/v1/") && hideCreditNotice())
+      headers["X-Gauge-Survey-Hidden"] = "1";
     const res = await this.authenticatedFetch(this.url(path, options.query), {
       method,
       headers,
@@ -274,7 +279,9 @@ export class ApiClient {
         options.body === undefined ? undefined : JSON.stringify(options.body),
       signal: options.signal,
     });
+    if (org && (res.status === 401 || res.status === 403)) receiveNotice(null);
     if (!res.ok) throw await this.toError(res);
+    if (org) receiveNotice(res.headers.get("X-Gauge-Survey"));
     if (res.status === 204) return undefined as T;
 
     const text = await res.text();

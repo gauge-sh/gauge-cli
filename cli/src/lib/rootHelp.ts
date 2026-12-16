@@ -1,3 +1,4 @@
+import { surveyNotice } from "./surveyNotice";
 import type { Command, Help } from "commander";
 import { topicForCommand } from "../instructions";
 import { header, readGaugeState } from "./gaugeState";
@@ -209,6 +210,7 @@ export function formatRootHelp(program: Command, helper: Help): string {
         "Gauge strongly recommends the gauge-agents skill for coding agents: `gauge install-skill`. It makes Gauge workflow guidance discoverable in future sessions.",
         "Before you report a problem, run `gauge changelog`: a newer version may fix it.",
         ...header(state, undefined, true),
+        ...(surveyNotice(program)?.split("\n") ?? []),
       ],
       helper,
       width,
