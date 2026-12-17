@@ -27,7 +27,7 @@ const MODES = `## Local or hosted
 |---|---|---|
 | Skill, npm package (CLI or SDK), docs-as-files, and web fixture inputs | yes | yes |
 | Eval and preference cases in gauge-cases/ | yes, your coding agent analyzes | yes, judged |
-| \`run\`, \`run list\`, \`run compare\`, \`models list\`, \`cleanup\`, \`feedback\` | yes | yes |
+| \`run\`, \`run list\`, \`run compare\`, \`models list\`, \`cleanup\`, \`ask\`, \`feedback\` | yes | yes |
 | Binary, GitHub-resolved website, and MCP inputs | no | yes |
 | Saved eval sets and preference prompts | yes | yes |
 | Project inputs and previews on saved measurement launches | yes | use case files/specs |
@@ -68,7 +68,7 @@ For open-ended setup or product improvement, use \`gauge instructions hillclimb\
 identify inputs, pilot representative tasks, analyze evidence, fix, rerun, compare.
 For common fixes across docs, pricing, onboarding, and CLIs, read \`gauge instructions playbook\`.
 
-- Use \`gauge --help\` for commands and \`gauge <group> --help\` for flags.
+- Use \`gauge --help\` for commands and \`gauge <group> --help\` for flags. If these and the instructions do not answer a question, run \`gauge ask "<question>"\`.
 - \`gauge run\` starts and reads runs. \`gauge eval\` and \`gauge preference\`
   save what it runs again: \`gauge instructions eval|preference\`.
 - Pass \`-o json\` on reads and parse it. Tables are for people.
@@ -163,7 +163,7 @@ ${stepsMarkdown()}
 
 ## Use the CLI
 
-- Use \`gauge --help\` for commands and \`gauge <group> --help\` for flags.
+- Use \`gauge --help\` for commands and \`gauge <group> --help\` for flags. If these and the instructions do not answer a question, run \`gauge ask "<question>"\`.
 - \`gauge instructions <topic>\` is workflow guidance, not a page per command.
 - Pass \`-o json\` on reads and parse it. Tables are for people.
 - Exit codes: 0 ok, 1 error, 2 usage.
@@ -291,7 +291,7 @@ const NO_STATE: GaugeState = {
 export function instructions(
   topic?: string,
   state: GaugeState = NO_STATE,
-  { setup = true }: { setup?: boolean } = {},
+  { setup = true, notice }: { setup?: boolean; notice?: string } = {},
 ): string {
   const key = topicKey(topic ?? "root");
   const found = TOPICS[key];
@@ -305,6 +305,7 @@ export function instructions(
     shared: found.shared,
   }).filter((line) => setup || !line.startsWith("Next:"));
   const end = markdown.indexOf("\n---\n", 4) + 5;
+  if (notice) lines.push("", ...notice.split("\n"));
   const quoted = lines.map((line) => `> ${line}`).join("\n");
   const footer = found.command
     ? `\nRun \`gauge ${found.command} -h\` for usage and flag options.\n`

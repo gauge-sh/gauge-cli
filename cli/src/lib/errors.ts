@@ -12,6 +12,7 @@ export type ErrorReport = {
   details?: Record<string, unknown>;
   hint?: string;
   docs?: string;
+  ask?: string;
   feedback?: string;
   exitCode: number;
 };
@@ -39,6 +40,7 @@ export function errorReport(
     ...(quiet
       ? {}
       : {
+          ...(command === "ask" ? {} : { ask: 'gauge ask "<question>"' }),
           feedback: `gauge feedback -m "<what happened>" --kind friction${command ? ` --command "${command}"` : ""}`,
         }),
   };
@@ -48,7 +50,7 @@ function localModeError(
   command: string,
   source: ModeSource,
   hint?: string,
-): Omit<ErrorReport, "docs" | "feedback"> & { docs?: string } {
+): Omit<ErrorReport, "docs" | "ask" | "feedback"> & { docs?: string } {
   return {
     code: "usage",
     message: `\`gauge ${command}\` requires hosted Gauge, but ${source === "flag" ? "you passed --local" : source === "workspace" ? "this project is set to run locally" : source === "user" ? "your saved setting is local" : "the CLI is using local mode"}.`,
@@ -61,7 +63,7 @@ function localModeError(
 
 function describe(
   error: unknown,
-): Omit<ErrorReport, "docs" | "feedback"> & { docs?: string } {
+): Omit<ErrorReport, "docs" | "ask" | "feedback"> & { docs?: string } {
   if (error instanceof CliError)
     return {
       code: error.apiCode ?? error.code,
@@ -146,6 +148,7 @@ export function renderError(report: ErrorReport, json: boolean): string {
     `${red("error:")} ${report.message}`,
     ...(report.hint ? [report.hint] : []),
     ...(report.docs ? [dim(`Docs: ${report.docs}`)] : []),
+    ...(report.ask ? [dim(`Stuck? ${report.ask}`)] : []),
     ...(report.feedback ? [dim(`Hit friction? ${report.feedback}`)] : []),
   ].join("\n")}\n`;
 }
