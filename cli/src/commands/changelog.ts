@@ -1,3 +1,4 @@
+import { surveyNotice } from "../lib/surveyNotice";
 import type { Command } from "commander";
 import { CliError } from "../lib/client";
 import { resolveOutput } from "../lib/context";
@@ -83,6 +84,8 @@ export function register(
         printJson({ current, latest, updateAvailable, releases: shown });
         return;
       }
+      const notice = surveyNotice(cmd);
+      if (notice) console.log(notice + "\n");
       if (!updateAvailable && !opts.all) {
         console.log(`You have the latest version (${current}).`);
         return;

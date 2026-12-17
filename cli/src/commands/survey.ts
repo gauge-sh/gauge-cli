@@ -1,25 +1,25 @@
+import { dismissSurvey } from "../lib/surveyNotice";
 import { readFileSync } from "node:fs";
 import { survey } from "@withgauge/api-schemas";
 import type { Command } from "commander";
 import { CliError, createClient } from "../lib/client";
-import { readConfig } from "../lib/config";
-import { resolveOutput } from "../lib/context";
+import { resolveOutput, selectedOrg } from "../lib/context";
 import { detectSkillAgent } from "../lib/detectAgent";
-import { resolveOrgValue } from "../lib/orgDirectory";
+import { isUuid, resolveOrgValue } from "../lib/orgDirectory";
 import { printJson } from "../lib/output";
 
 // The survey's questions, wording and end date live on the server: this
 // command only fetches them and sends the answers back, so an installed CLI
 // never asks a stale copy of the questions.
 
-/** The org a signed-in user answers for, as `gauge feedback` resolves it. */
+/** Use the same organization as the invitation, including a project selection. */
 async function surveyOrg(
   cmd: Command,
   signedIn: boolean,
 ): Promise<string | undefined> {
   if (!signedIn) return undefined;
-  const { org } = cmd.optsWithGlobals<{ org?: string }>();
-  return org ? (await resolveOrgValue(org)).id : readConfig().orgId;
+  const org = selectedOrg(cmd)?.value;
+  return org ? (await resolveOrgValue(org)).id : undefined;
 }
 
 function readAnswers(file: string): Record<string, unknown> {
@@ -72,7 +72,25 @@ export function register(program: Command): void {
         org ? { org } : undefined,
       );
       if (resolveOutput(c) === "json") printJson(res);
-      else process.stdout.write(res.markdown);
+      else {
+        const explicit = c.optsWithGlobals().org && org && isUuid(org);
+        process.stdout.write(
+          explicit
+            ? res.markdown.replaceAll("gauge survey submit", `gauge --org ${org} survey submit`)
+            : res.markdown,
+        );
+      }
+    });
+
+  cmd
+    .command("dismiss")
+    .description("Hide the invitation for this login and organization")
+    .action(async (_opts, c: Command) => {
+      const org = await surveyOrg(c, createClient({ authOptional: true }).signedIn);
+      if (!dismissSurvey(c, org))
+        throw new CliError("usage", "Sign in and select an organization first.");
+      if (resolveOutput(c) === "json") printJson({ dismissed: true });
+      else console.log("Survey invitation hidden.");
     });
 
   cmd
@@ -101,6 +119,11 @@ export function register(program: Command): void {
         "/api/v1/survey",
         body,
       );
+      try {
+        dismissSurvey(c, org);
+      } catch {
+        // The server has already accepted the response.
+      }
       if (resolveOutput(c) === "json") {
         printJson(res);
         return;

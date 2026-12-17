@@ -1,3 +1,4 @@
+import { surveyNotice } from "../lib/surveyNotice";
 import type { Command } from "commander";
 import { gaugeState } from "../lib/gaugeState";
 import {
@@ -39,7 +40,8 @@ export function register(program: Command): void {
           );
           return;
         }
-        process.stdout.write(instructions(topic, gaugeState(cmd)));
+        const notice = !topic ? surveyNotice(cmd) : undefined;
+        process.stdout.write(instructions(topic, gaugeState(cmd), { notice }));
       },
     );
 }

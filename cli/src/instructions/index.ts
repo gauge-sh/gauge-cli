@@ -291,7 +291,7 @@ const NO_STATE: GaugeState = {
 export function instructions(
   topic?: string,
   state: GaugeState = NO_STATE,
-  { setup = true }: { setup?: boolean } = {},
+  { setup = true, notice }: { setup?: boolean; notice?: string } = {},
 ): string {
   const key = topicKey(topic ?? "root");
   const found = TOPICS[key];
@@ -305,6 +305,7 @@ export function instructions(
     shared: found.shared,
   }).filter((line) => setup || !line.startsWith("Next:"));
   const end = markdown.indexOf("\n---\n", 4) + 5;
+  if (notice) lines.push("", ...notice.split("\n"));
   const quoted = lines.map((line) => `> ${line}`).join("\n");
   const footer = found.command
     ? `\nRun \`gauge ${found.command} -h\` for usage and flag options.\n`

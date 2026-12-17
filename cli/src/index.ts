@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { registerSurveyNotice } from "./lib/surveyNotice";
 import { Command, CommanderError, Help, Option } from "commander";
 import { fileURLToPath } from "node:url";
 import * as apiKeys from "./commands/apiKeys";
@@ -91,6 +92,7 @@ program
     "run on hosted Gauge (needs an account). Default: workspace preference, then user preference, else local",
   );
 
+registerSurveyNotice(program);
 program.exitOverride();
 rejectUnknownCommandHelp(program);
 program.configureOutput({ outputError: () => {} });
