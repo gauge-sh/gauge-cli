@@ -1,6 +1,6 @@
 {
   "name": "@withgauge/agent-adapters",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "private": false,
   "description": "Portable adapters that translate coding agents' native protocols into consistent events and session state",
   "license": "MIT",

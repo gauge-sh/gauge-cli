@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.3 — 2026-12-17
+
 - Codex: record a `command_execution` tool call when the command starts
   (`item.started`) and report it as observed running, so a command still running
   when the turn ends is no longer missing from the evidence. Its completion then
