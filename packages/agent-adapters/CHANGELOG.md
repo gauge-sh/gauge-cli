@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Codex: record a `command_execution` tool call when the command starts
+  (`item.started`) and report it as observed running, so a command still running
+  when the turn ends is no longer missing from the evidence. Its completion then
+  yields only the result. Decoding without tracked running IDs is unchanged.
+
 ## 0.2.2 — 2026-11-10
 
 - Stream Antigravity response fragments with native message identity and complete

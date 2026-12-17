@@ -87,9 +87,6 @@ describe("portable native evidence", () => {
       exit_code: 1,
     };
     expect(observe(session, { type: "item.started", item }).payloads).toEqual(
-      [],
-    );
-    expect(observe(session, { type: "item.completed", item }).payloads).toEqual(
       [
         {
           type: "tool_call",
@@ -98,6 +95,10 @@ describe("portable native evidence", () => {
           tool_id: "call",
           input: { command: "false" },
         },
+      ],
+    );
+    expect(observe(session, { type: "item.completed", item }).payloads).toEqual(
+      [
         {
           type: "tool_result",
           tool_kind: "shell",
