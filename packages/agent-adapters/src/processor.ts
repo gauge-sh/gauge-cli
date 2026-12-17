@@ -528,14 +528,20 @@ export function reduceNativeRecord(
     }
   }
 
+  const observed = new Set(input.correlations?.observedRunningToolIds ?? []);
+  const before = new Set(observed);
   const payloads =
     input.state.agent === "claude-code"
       ? normalizeAgentEvent(event)
       : input.state.agent === "codex"
-        ? normalizeCodexEvent(event)
+        ? normalizeCodexEvent(event, observed)
         : input.state.agent === "cursor"
           ? normalizeCursorEvent(event)
           : normalizePiEvent(event);
+  for (const nativeId of observed) {
+    if (!before.has(nativeId))
+      facts.push({ kind: "tool_observed_running", nativeId });
+  }
   if (terminal) {
     facts.push({ kind: "terminal_observation", reason: terminal.reason });
     state = {

@@ -60,7 +60,20 @@ function itemToolKind(itemType: string): "shell" | "file_edit" | "mcp" | "web" {
   }
 }
 
-export function normalizeCodexEvent(ev: AgentEvent): NormalizedPayload[] {
+/**
+ * Decode one `codex exec --json` event.
+ *
+ * A `command_execution` item gets `item.started` when the process launches and
+ * `item.completed` only when it exits. A command still running when the turn
+ * ends never completes, so the call is recorded from `item.started` whenever
+ * the caller tracks running tool IDs. The ID is added to
+ * `observedRunningToolIds`, and the later completion then yields only the
+ * result. Without that set, calls are recorded on completion alone.
+ */
+export function normalizeCodexEvent(
+  ev: AgentEvent,
+  observedRunningToolIds?: Set<string>,
+): NormalizedPayload[] {
   const parsed = ev.parsed;
   if (!isRecord(parsed)) return [];
 
@@ -94,6 +107,26 @@ export function normalizeCodexEvent(ev: AgentEvent): NormalizedPayload[] {
     return hasAny ? [out] : [];
   }
 
+  if (parsed.type === "item.started") {
+    const item = parsed.item;
+    if (!observedRunningToolIds || !isRecord(item)) return [];
+    if (item.type !== "command_execution") return [];
+    const itemId = asString(item.id);
+    if (!itemId) return [];
+    // Exec item IDs restart every turn, so an ID seen in an earlier turn is not
+    // a duplicate: each item is started exactly once.
+    observedRunningToolIds.add(itemId);
+    return [
+      {
+        type: "tool_call",
+        tool_kind: "shell",
+        name: "shell",
+        tool_id: itemId,
+        input: { command: asString(item.command) },
+      },
+    ];
+  }
+
   if (parsed.type !== "item.completed") return [];
   const item = parsed.item;
   if (!isRecord(item)) return [];
@@ -114,15 +147,17 @@ export function normalizeCodexEvent(ev: AgentEvent): NormalizedPayload[] {
     case "command_execution": {
       const command = asString(item.command);
       const exitCode = asNumber(item.exit_code);
-      const out: NormalizedPayload[] = [
-        {
-          type: "tool_call",
-          tool_kind: "shell",
-          name: "shell",
-          tool_id: itemId,
-          input: { command },
-        },
-      ];
+      const out: NormalizedPayload[] = observedRunningToolIds?.has(itemId)
+        ? []
+        : [
+            {
+              type: "tool_call",
+              tool_kind: "shell",
+              name: "shell",
+              tool_id: itemId,
+              input: { command },
+            },
+          ];
       out.push({
         type: "tool_result",
         tool_kind: "shell",
