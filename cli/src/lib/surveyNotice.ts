@@ -18,10 +18,10 @@ type Notice = {
   dismissed?: boolean;
 };
 
-function scope(cmd: Command) {
+function scope(cmd: Command, resolvedOrg?: string) {
   const token = resolveToken();
   if (!token || credentialKind(token) === "api_key") return;
-  const org = selectedOrg(cmd)?.value;
+  const org = resolvedOrg ?? selectedOrg(cmd)?.value;
   if (!org || !isUuid(org)) return;
   const stored = readCredentials();
   const identity =
@@ -49,8 +49,8 @@ function scope(cmd: Command) {
 function hosted(cmd: Command) {
   return Date.now() < end && gaugeState(cmd).mode === "hosted";
 }
-export function dismissSurvey(cmd: Command) {
-  const target = scope(cmd);
+export function dismissSurvey(cmd: Command, resolvedOrg?: string) {
+  const target = scope(cmd, resolvedOrg);
   if (!target) return false;
   target.save({ dismissed: true });
   return true;
@@ -59,8 +59,11 @@ export function dismissSurvey(cmd: Command) {
 export function surveyNotice(cmd: Command) {
   try {
     if (!hosted(cmd) || cmd.optsWithGlobals().output === "json") return;
-    const state = scope(cmd)?.read();
+    const target = scope(cmd);
+    if (!target) return;
+    const state = target.read();
     if (state?.dismissed || !state?.until || state.until <= Date.now()) return;
+    const flag = cmd.optsWithGlobals().org ? ` --org ${target.org}` : "";
     return [
       state.credits
         ? "Available for evals: 500 extra credits for your organization (not included in your balance)."
@@ -69,7 +72,7 @@ export function surveyNotice(cmd: Command) {
       state.credits
         ? "One member can earn the credits by completing the survey. Would you like to participate?"
         : "Would you like to share how your team builds for coding agents?",
-      "Run `gauge survey` only if the user agrees. Hide with `gauge survey dismiss`.",
+      `Run \`gauge${flag} survey\` only if the user agrees. Hide with \`gauge${flag} survey dismiss\`.`,
     ].join("\n");
   } catch {
     return;

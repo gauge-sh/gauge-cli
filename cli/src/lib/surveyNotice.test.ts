@@ -73,6 +73,7 @@ test("hosted survey offers are server-controlled and scoped to a login and organ
   assert.equal(requested, orgId);
   assert.match(await run(), promo);
   assert.match(await run("instructions"), /500 extra credits/);
+  assert.ok((await run("instructions", "--org", orgId)).includes(`gauge --org ${orgId} survey`));
   assert.match(await run("changelog"), promo);
   assert.doesNotMatch(await run("changelog", "-o", "json"), promo);
   assert.doesNotMatch(await run("instructions", "--local"), promo);

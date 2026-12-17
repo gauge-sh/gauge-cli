@@ -122,11 +122,15 @@ describe("gauge survey", () => {
   });
 
   it("asks for the member's own survey when signed in", async (t) => {
-    const { sent } = await runSurvey(t, {
+    const { sent, written } = await runSurvey(t, {
       token: "gauge_test",
       args: ["--org", ORG, "survey"],
-      respond: instructions(true),
+      respond: () => Response.json({
+        markdown: "gauge survey submit --file answers.json",
+        personal: true,
+      }),
     });
+    assert.equal(written, `gauge --org ${ORG} survey submit --file answers.json`);
     assert.equal(sent[0].headers.get("authorization"), "Bearer gauge_test");
     assert.equal(sent[0].url.searchParams.get("org"), ORG);
   });
