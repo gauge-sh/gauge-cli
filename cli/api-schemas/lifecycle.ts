@@ -3,6 +3,7 @@ import { z } from "zod";
 export const DEFAULT_LIFECYCLE_TIMEOUT_SECONDS = 120;
 export const MAX_LIFECYCLE_TIMEOUT_SECONDS = 600;
 export const MAX_LIFECYCLE_SOURCE_LENGTH = 128 * 1024;
+export const MAX_LIFECYCLE_CONNECTIONS = 8;
 
 export const lifecycleScriptSchema = z
   .object({
@@ -23,6 +24,23 @@ export const lifecycleSchema = z
     setup: lifecycleScriptSchema.optional(),
     teardown: lifecycleScriptSchema.optional(),
     params: z.record(z.string().min(1).max(128), z.json()).default({}),
+    /**
+     * Connections only the setup and teardown scripts receive. The coding agent
+     * never gets them, and Gauge substitutes their credentials only
+     * while a script phase is running. Inside scripts, one of these replaces a
+     * session connection that uses the same environment variable.
+     */
+    connectionIds: z
+      .array(z.string().min(1))
+      .min(1)
+      .max(
+        MAX_LIFECYCLE_CONNECTIONS,
+        `Attach at most ${MAX_LIFECYCLE_CONNECTIONS} script connections`,
+      )
+      .refine((ids) => new Set(ids).size === ids.length, {
+        message: "Script connections must not repeat",
+      })
+      .optional(),
   })
   .strict()
   .refine(

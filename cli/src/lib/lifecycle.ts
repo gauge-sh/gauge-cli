@@ -8,6 +8,7 @@ import {
 } from "@withgauge/api-schemas/lifecycle";
 import type { Command } from "commander";
 import { CliError } from "./client";
+import { collect } from "./flags";
 
 export type LifecycleOpts = {
   setupFile?: string;
@@ -18,6 +19,8 @@ export type LifecycleOpts = {
   clearSetup?: boolean;
   clearTeardown?: boolean;
   clearLifecycle?: boolean;
+  scriptConnection?: string[];
+  clearScriptConnections?: boolean;
 };
 
 export function hasLifecycleFlags(opts: LifecycleOpts): boolean {
@@ -27,7 +30,13 @@ export function hasLifecycleFlags(opts: LifecycleOpts): boolean {
     opts.setupTimeout !== undefined ||
     opts.teardownTimeout !== undefined ||
     opts.lifecycleParams !== undefined ||
-    Boolean(opts.clearSetup || opts.clearTeardown || opts.clearLifecycle)
+    (opts.scriptConnection?.length ?? 0) > 0 ||
+    Boolean(
+      opts.clearSetup ||
+        opts.clearTeardown ||
+        opts.clearLifecycle ||
+        opts.clearScriptConnections,
+    )
   );
 }
 
@@ -52,6 +61,12 @@ export function addLifecycleOptions(command: Command): Command {
     .option(
       "--lifecycle-params <json>",
       "replace the scripts' JSON parameter object (maximum 64 KiB)",
+    )
+    .option(
+      "--script-connection <id>",
+      "connection only the setup and teardown scripts receive, never the agent; replaces the list (repeatable)",
+      collect,
+      [] as string[],
     );
 }
 
@@ -62,7 +77,14 @@ export function addLifecycleEditOptions(command: Command): Command {
       "--clear-teardown",
       "remove teardown, preserving setup and parameters",
     )
-    .option("--clear-lifecycle", "remove both scripts and their parameters");
+    .option(
+      "--clear-script-connections",
+      "remove the scripts' connections, preserving the scripts",
+    )
+    .option(
+      "--clear-lifecycle",
+      "remove both scripts, their parameters and their connections",
+    );
 }
 
 function readScript(path: string, phase: "setup" | "teardown"): string {
@@ -174,6 +196,15 @@ export function lifecyclePatchFromOpts(
           DEFAULT_LIFECYCLE_TIMEOUT_SECONDS,
       };
   }
+  const scriptConnections = opts.scriptConnection ?? [];
+  if (scriptConnections.length > 0 && opts.clearScriptConnections)
+    throw new CliError(
+      "usage",
+      "--script-connection and --clear-script-connections conflict",
+    );
+  if (opts.clearScriptConnections) delete value.connectionIds;
+  else if (scriptConnections.length > 0)
+    value.connectionIds = scriptConnections;
   if (opts.lifecycleParams !== undefined) {
     try {
       value.params = JSON.parse(opts.lifecycleParams);
@@ -187,6 +218,13 @@ export function lifecyclePatchFromOpts(
         "usage",
         "--lifecycle-params requires a setup or teardown script",
       );
+    if (scriptConnections.length > 0)
+      throw new CliError(
+        "usage",
+        "--script-connection requires a setup or teardown script",
+      );
+    // Script connections are useless without a script, so clearing the last
+    // script clears them, the same as parameters.
     return { lifecycle: null };
   }
   const parsed = lifecycleSchema.safeParse(value);

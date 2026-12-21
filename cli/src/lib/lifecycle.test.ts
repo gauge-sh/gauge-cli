@@ -159,4 +159,68 @@ describe("lifecycle file uploads", () => {
       /unsupported/,
     );
   });
+
+  it("replaces, keeps and clears script connections like other lists", () => {
+    const saved: Lifecycle = { ...existing, connectionIds: ["conn_a", "conn_b"] };
+    assert.deepEqual(
+      lifecyclePatchFromOpts({ setupTimeout: "40" }, saved).lifecycle
+        ?.connectionIds,
+      ["conn_a", "conn_b"],
+    );
+    assert.deepEqual(
+      lifecyclePatchFromOpts({ scriptConnection: ["conn_c"] }, saved).lifecycle
+        ?.connectionIds,
+      ["conn_c"],
+    );
+    const cleared = lifecyclePatchFromOpts(
+      { clearScriptConnections: true },
+      saved,
+    ).lifecycle;
+    assert.equal(cleared?.connectionIds, undefined);
+    assert.ok(cleared?.setup && cleared.teardown);
+    assert.deepEqual(lifecyclePatchFromOpts({ clearLifecycle: true }, saved), {
+      lifecycle: null,
+    });
+  });
+
+  it("clears script connections with the last script and refuses them alone", (t) => {
+    const saved: Lifecycle = {
+      version: 1,
+      teardown: { source: "console.log('cleanup')", timeoutSeconds: 75 },
+      params: {},
+      connectionIds: ["conn_a"],
+    };
+    assert.deepEqual(
+      lifecyclePatchFromOpts({ clearTeardown: true }, saved),
+      { lifecycle: null },
+    );
+    assert.throws(
+      () => lifecyclePatchFromOpts({ scriptConnection: ["conn_a"] }),
+      /requires a setup or teardown script/,
+    );
+    assert.throws(
+      () =>
+        lifecyclePatchFromOpts(
+          { scriptConnection: ["conn_a"], clearScriptConnections: true },
+          saved,
+        ),
+      /conflict/,
+    );
+    assert.throws(
+      () =>
+        lifecyclePatchFromOpts(
+          { scriptConnection: ["conn_a", "conn_a"] },
+          saved,
+        ),
+      /must not repeat/,
+    );
+    const path = files(t).write("cleanup.ts", "console.log('x')");
+    assert.deepEqual(
+      lifecyclePatchFromOpts({
+        teardownFile: path,
+        scriptConnection: ["conn_admin"],
+      }).lifecycle?.connectionIds,
+      ["conn_admin"],
+    );
+  });
 });

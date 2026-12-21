@@ -410,6 +410,48 @@ for (const withHooks of [true, false]) {
   });
 }
 
+it("sends script connections and previews what each replaces", async (t) => {
+  promptDirectory(t);
+  const script = scriptFile(t, "console.log('cleanup');");
+  const { output, requests, error } = await gauge(
+    t,
+    [
+      "run",
+      "Build a dashboard",
+      "--dry-run",
+      "-o",
+      "table",
+      "--teardown-file",
+      script,
+      "--script-connection",
+      "conn_example_admin",
+    ],
+    {
+      source: { verification: "LOCAL" },
+      expectedRuns: 1,
+      cases: [],
+      resources: [],
+      lifecycle: {
+        teardownTimeoutSeconds: 120,
+        scriptConnections: [
+          {
+            handle: "example-admin",
+            environmentVariables: ["EXAMPLE_API_KEY"],
+            replaces: ["example-project"],
+          },
+        ],
+      },
+    },
+  );
+  assert.equal(error, undefined);
+  const body = runDefinitionSubmissionSchema.parse(requests[0].body);
+  assert.deepEqual(body.lifecycle?.connectionIds, ["conn_example_admin"]);
+  assert.match(
+    output.join("\n"),
+    /Script connection: example-admin \(EXAMPLE_API_KEY\), scripts only; replaces example-project for scripts/,
+  );
+});
+
 it("validates prompt scripts before making API requests", async (t) => {
   const { requests, error } = await gauge(
     t,
