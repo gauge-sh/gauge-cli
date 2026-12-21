@@ -926,8 +926,34 @@ gauge preference edit <promptId> --hosted --clear-teardown
 gauge eval edit <evalId> --hosted --clear-lifecycle   # remove both and params
 ```
 
-Clearing the last script also removes its parameter object. Each new run freezes
+Clearing the last script also removes its parameter object and script
+connections. Each new run freezes
 the uploaded configuration; editing it does not change existing sessions.
+
+### Credentials only the scripts receive
+
+Setup and teardown scripts can use credentials the coding agent is not given,
+such as an admin key that cleans up a test account. Save the key as a
+connection, then attach it to the scripts instead of the session:
+
+```sh
+gauge connections add example-admin --hosted --host api.example.com --env EXAMPLE_API_KEY
+gauge eval edit <evalId> --hosted --teardown-file ./cleanup.ts \
+  --script-connection <connectionId>
+```
+
+Script connections are delivered the same way as session connections: the
+script sees a placeholder in the connection's environment variable, and Gauge
+substitutes the real credential on the connection's hosts. Gauge does not add
+a script connection to the agent's environment. The placeholder works for the
+whole session, so don't save it to a file, such as `.env` or a CLI login,
+during setup: the agent could use it. When a script connection and a session
+connection use the same environment variable, the script connection replaces it
+inside scripts, and the agent keeps its own.
+
+`--script-connection` is repeatable and replaces the saved list. Omitting it
+keeps the saved list; `--clear-script-connections` empties it. Two script
+connections cannot use the same environment variable.
 
 For CLI stubs and redirects, use `gauge run --hosted --cli-rules rules.json`
 with a prompt, saved eval/preference, or case files/spec. Rules apply only to
@@ -958,11 +984,12 @@ gauge run --hosted --eval <evalId> --setup-file ./setup.ts --teardown-file ./tea
 gauge run --hosted --preference <promptId> --scenario <scenarioId> \
   --setup-file ./setup.ts --lifecycle-params '{"feature":"temporary-test"}'
 gauge run --hosted --eval <evalId> --clear-lifecycle
+gauge run --hosted --eval <evalId> --script-connection <connectionId>
 ```
 
 These overrides affect only the requested launch; the saved eval or preference
-prompt is never edited. Unspecified phases, timeouts, and parameters inherit
-the saved values. `--clear-lifecycle` disables both hooks for this launch only.
+prompt is never edited. Unspecified phases, timeouts, parameters, and script
+connections inherit the saved values. `--clear-lifecycle` disables both hooks for this launch only.
 Without lifecycle flags, saved measurements use their saved hooks. One-off hook
 flags require hosted execution; they are not supported with `--local`, `--apply`,
 or case files. Saved measurement launches do not support `--dry-run`.

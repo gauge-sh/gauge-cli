@@ -278,6 +278,17 @@ export const runDefinitionPlanResponseSchema = z.object({
     .object({
       setupTimeoutSeconds: z.number().int().min(1).max(600).optional(),
       teardownTimeoutSeconds: z.number().int().min(1).max(600).optional(),
+      /** Connections only the scripts receive, and the session connections
+       * each one replaces inside scripts. */
+      scriptConnections: z
+        .array(
+          z.object({
+            handle: z.string(),
+            environmentVariables: z.array(z.string()),
+            replaces: z.array(z.string()),
+          }),
+        )
+        .optional(),
     })
     .optional(),
   measurementMode: z.enum(["AGENT_EXPERIENCE", "AGENT_PREFERENCE", "MIXED"]),

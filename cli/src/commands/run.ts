@@ -629,6 +629,10 @@ function printPlan(
     console.log(
       `Teardown hook: ${result.lifecycle.teardownTimeoutSeconds}s deadline`,
     );
+  for (const connection of result.lifecycle?.scriptConnections ?? [])
+    console.log(
+      `Script connection: ${connection.handle} (${connection.environmentVariables.join(", ")}), scripts only${connection.replaces.length ? `; replaces ${connection.replaces.join(", ")} for scripts` : ""}`,
+    );
   for (const item of result.cases)
     console.log(
       `  ${item.path}: ${item.expectedRuns} sessions, ${item.preference ? `${item.preference.kind} preference (advisory)` : `${item.criteriaCount} criteria`}`,
