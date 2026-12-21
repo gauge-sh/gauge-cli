@@ -932,7 +932,7 @@ the uploaded configuration; editing it does not change existing sessions.
 
 ### Credentials only the scripts receive
 
-Setup and teardown scripts can use credentials the coding agent never gets,
+Setup and teardown scripts can use credentials the coding agent is not given,
 such as an admin key that cleans up a test account. Save the key as a
 connection, then attach it to the scripts instead of the session:
 
@@ -944,11 +944,12 @@ gauge eval edit <evalId> --hosted --teardown-file ./cleanup.ts \
 
 Script connections are delivered the same way as session connections: the
 script sees a placeholder in the connection's environment variable, and Gauge
-substitutes the real credential on the connection's hosts. Gauge substitutes a
-script connection's credential only while a setup or teardown script is
-running, and never adds it to the agent's environment. When a script
-connection and a session connection use the same environment variable, the
-script connection replaces it inside scripts, and the agent keeps its own.
+substitutes the real credential on the connection's hosts. Gauge does not add
+a script connection to the agent's environment. The placeholder works for the
+whole session, so don't save it to a file, such as `.env` or a CLI login,
+during setup: the agent could use it. When a script connection and a session
+connection use the same environment variable, the script connection replaces it
+inside scripts, and the agent keeps its own.
 
 `--script-connection` is repeatable and replaces the saved list. Omitting it
 keeps the saved list; `--clear-script-connections` empties it. Two script

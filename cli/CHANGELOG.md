@@ -6,9 +6,9 @@
 
 - `--script-connection <id>` attaches a connection that only setup and
   teardown scripts receive, such as an admin key for cleaning up a test
-  account. The coding agent never gets it, and Gauge substitutes its
-  credential only while a script is running. Inside scripts it replaces a
-  session connection that uses the same environment variable.
+  account. The coding agent is not given it. Don't save it to a file during
+  setup, or the agent could use it. Inside scripts it replaces a session
+  connection that uses the same environment variable.
   `--clear-script-connections` removes them. The flags work on `eval` and
   `preference` create and edit, and on hosted `gauge run` launches.
 

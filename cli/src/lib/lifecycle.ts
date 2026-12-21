@@ -64,7 +64,7 @@ export function addLifecycleOptions(command: Command): Command {
     )
     .option(
       "--script-connection <id>",
-      "connection only the setup and teardown scripts receive, never the agent; replaces the list (repeatable)",
+      "connection only the setup and teardown scripts receive, not the agent; replaces the list (repeatable)",
       collect,
       [] as string[],
     );

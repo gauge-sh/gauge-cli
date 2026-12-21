@@ -26,8 +26,8 @@ export const lifecycleSchema = z
     params: z.record(z.string().min(1).max(128), z.json()).default({}),
     /**
      * Connections only the setup and teardown scripts receive. The coding agent
-     * never gets them, and Gauge substitutes their credentials only
-     * while a script phase is running. Inside scripts, one of these replaces a
+     * is not given them, but a setup script that saves one to disk leaves it
+     * where the agent can use it. Inside scripts, one of these replaces a
      * session connection that uses the same environment variable.
      */
     connectionIds: z
