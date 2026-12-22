@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.39.0 — 2026-12-21
+
 ### Added
 
 - `--script-connection <id>` attaches a connection that only setup and
