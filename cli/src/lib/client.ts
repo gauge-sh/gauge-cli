@@ -263,8 +263,10 @@ export class ApiClient {
     path: string,
     options: { body?: unknown; query?: Query; signal?: AbortSignal } = {},
   ): Promise<T> {
+    // fetch sets a form's Content-Type, which carries the boundary.
+    const form = options.body instanceof FormData ? options.body : undefined;
     const headers = this.headers(
-      options.body === undefined
+      options.body === undefined || form
         ? undefined
         : { "Content-Type": "application/json" },
     );
@@ -276,7 +278,8 @@ export class ApiClient {
       method,
       headers,
       body:
-        options.body === undefined ? undefined : JSON.stringify(options.body),
+        form ??
+        (options.body === undefined ? undefined : JSON.stringify(options.body)),
       signal: options.signal,
     });
     if (org && (res.status === 401 || res.status === 403)) receiveNotice(null);

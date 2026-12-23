@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- `gauge skills add ./my-skill` uploads a skill from a local folder, a `.zip`,
+  or a `.tar.gz`. A source is read from disk only when it starts with `./`,
+  `../`, `/` or `~/`; `owner/repo` always means GitHub. `--as`, `--label` and
+  `--note` work as before. The upload leaves out `.git`, `node_modules` and
+  symbolic links, and stops if a file may hold secrets, such as `.env`.
+
 ## 0.39.0 — 2026-12-21
 
 ### Added
