@@ -322,7 +322,8 @@ Use `gauge instructions issues` to choose what to improve and
 
 If the instructions and `--help` do not answer your question, run
 `gauge ask "<question>"`. It answers from the online docs and website, with
-sources, and needs no Gauge account. Do not include secrets in the question.
+sources, and needs no Gauge account. Add `--mode list` to get the matching
+passages instead of a written answer. Do not include secrets in the question.
 
 Run `gauge --help` (or `gauge <command> --help`) for the full command set:
 run, eval, preference, models, personas, skills, mcp, repos, optimizations,

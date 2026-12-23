@@ -72,6 +72,10 @@ describe("gauge ask", () => {
       JSON.parse(String(requests[0].init.body)).query.text,
       "How do I cancel a run?",
     );
+    assert.equal(
+      JSON.parse(String(requests[0].init.body)).prefer.mode,
+      "summarize",
+    );
   });
 
   it("accepts an unquoted question", async (t) => {
@@ -138,6 +142,38 @@ describe("gauge ask", () => {
       sources: [url],
       passages: [{ title: "a", url, text: "First." }],
     });
+  });
+
+  it("lists every passage without a notice in list mode", async (t) => {
+    const respond = reply([
+      page("a", "First.", "Second."),
+      page("b", "Third."),
+      page("c", "Fourth."),
+      page("d", "Fifth."),
+    ]);
+    const { requests, stdout } = await ask(
+      t,
+      ["cancel a run", "--mode", "list"],
+      respond,
+    );
+    assert.equal(
+      JSON.parse(String(requests[0].init.body)).prefer.mode,
+      "list",
+    );
+    assert.match(stdout, /^\[1\] a\n/);
+    for (const text of ["First.", "Second.", "Third.", "Fourth.", "Fifth."])
+      assert.ok(stdout.includes(text), text);
+    t.mock.restoreAll();
+
+    const json = await ask(
+      t,
+      ["cancel a run", "--mode", "list", "-o", "json"],
+      respond,
+    );
+    const result = JSON.parse(json.stdout);
+    assert.equal(result.answer, null);
+    assert.equal(result.passages.length, 5);
+    assert.equal(result.sources.length, 4);
   });
 
   it("does not print passages when the answer is that nothing was found", async (t) => {

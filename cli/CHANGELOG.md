@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- `gauge ask --mode list` returns the top matching passages with their sources
+  and no written answer. Use it to read the source text yourself. The default,
+  `--mode summarize`, returns a written answer. With `-o json`, list mode
+  returns `answer: null`, `sources`, and `passages`.
+
 ### Changed
 
 - `gauge ask` prints the closest passages with their sources when no written
