@@ -176,6 +176,74 @@ describe("gauge ask", () => {
     assert.equal(result.sources.length, 4);
   });
 
+  it("prints one passage per page when both copies of a page match", async (t) => {
+    const { stdout } = await ask(
+      t,
+      ["cancel a run", "-o", "json"],
+      reply([
+        page("a.md", "First."),
+        page("a", "Copy."),
+        page("b/", "Second."),
+        page("b.md", "Copy."),
+        page("c", "Third."),
+      ]),
+    );
+    assert.deepEqual(
+      JSON.parse(stdout).passages.map(({ text }: { text: string }) => text),
+      ["First.", "Second.", "Third."],
+    );
+  });
+
+  it("titles passages by section, or by URL when the page has no title", async (t) => {
+    const url = "https://docs.withgauge.com/runs";
+    const { stdout } = await ask(
+      t,
+      ["cancel a run", "--mode", "list"],
+      reply([
+        {
+          "@type": "WebPage",
+          url,
+          name: "Runs | Docs",
+          grounding: {
+            evidence: [
+              { section: "Runs | Docs > Runs > Stop a run", text: "First." },
+              { section: "Runs | Docs", text: "Second." },
+            ],
+          },
+        },
+        {
+          "@type": "WebPage",
+          url: `${url}.md`,
+          name: "Markdown",
+          grounding: { evidence: [{ section: "Markdown", text: "Third." }] },
+        },
+      ]),
+    );
+    assert.equal(
+      stdout,
+      [
+        `[1] Runs > Stop a run\nSource: ${url}`,
+        "First.",
+        `[2] Runs | Docs\nSource: ${url}`,
+        "Second.",
+        `[3] ${url}.md`,
+        "Third.",
+      ].join("\n\n"),
+    );
+  });
+
+  it("reports a search with no match as not found", async (t) => {
+    const message = "No relevant documentation matched your query.";
+    const { error, stdout } = await ask(t, ["q"], () =>
+      Response.json({ error: { code: "NO_RESULTS", message } }),
+    );
+    assert.ok(error instanceof CliError);
+    assert.equal(error.code, "not_found");
+    assert.equal(error.message, message);
+    assert.doesNotMatch(error.hint ?? "", /Try again/);
+    assert.equal(stdout, "");
+  });
+
   it("does not print passages when the answer is that nothing was found", async (t) => {
     const { stdout } = await ask(
       t,

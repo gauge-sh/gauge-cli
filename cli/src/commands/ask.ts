@@ -24,25 +24,51 @@ const pageSchema = z.object({
   url: z.string().min(1),
   name: z.string(),
   grounding: z.object({
-    evidence: z.array(z.object({ text: z.string() })),
+    evidence: z.array(
+      z.object({ text: z.string(), section: z.string().optional() }),
+    ),
   }),
 });
 const answerSchema = z.object({ results: z.array(z.unknown()) });
-const failureSchema = z.object({ error: z.object({ message: z.string() }) });
+const failureSchema = z.object({
+  error: z.object({ code: z.string().optional(), message: z.string() }),
+});
 
 export type Passage = { title: string; url: string; text: string };
 export type Answer =
   | { answer: string; sources: string[] }
   | { answer: null; sources: string[]; passages: Passage[] };
 
+function passageTitle(name: string, section: string, url: string): string {
+  // The index titles every Markdown copy of a page "Markdown".
+  if (!name || name === "Markdown") return url;
+  return section.startsWith(`${name} > `)
+    ? section.slice(name.length + 3)
+    : name;
+}
+
+function pageKey(url: string): string {
+  return url.replace(/\/$/, "").replace(/\.md$/, "");
+}
+
+function closestPassages(pages: Passage[][]): Passage[] {
+  const byPage = new Map<string, Passage>();
+  for (const [best] of pages) {
+    const key = pageKey(best.url);
+    if (!byPage.has(key)) byPage.set(key, best);
+  }
+  return [...byPage.values()].slice(0, MAX_FALLBACK_PASSAGES);
+}
+
 function pagePassages(results: unknown[]): Passage[][] {
   return results
     .map((result) => {
       const page = pageSchema.safeParse(result).data;
-      return (page?.grounding.evidence ?? [])
-        .map(({ text }) => ({
-          title: page?.name ?? "",
-          url: page?.url ?? "",
+      if (!page) return [];
+      return page.grounding.evidence
+        .map(({ text, section = "" }) => ({
+          title: passageTitle(page.name, section, page.url),
+          url: page.url,
           text: text.trim(),
         }))
         .filter(({ text }) => text);
@@ -60,7 +86,7 @@ function formatAnswer(result: Answer, mode: Mode): string {
         : []),
       ...result.passages.map(
         ({ title, url, text }, i) =>
-          `[${i + 1}] ${title || url}\nSource: ${url}\n\n${text}`,
+          `[${i + 1}] ${title === url ? url : `${title}\nSource: ${url}`}\n\n${text}`,
       ),
     ].join("\n\n");
   return [
@@ -116,6 +142,11 @@ async function ask(question: string, mode: Mode): Promise<Answer> {
     if (res.status === 400 && message) throw new CliError("usage", message);
     throw failed(message ?? `HTTP ${res.status}`);
   }
+  const failure = failureSchema.safeParse(body).data?.error;
+  if (failure?.code === "NO_RESULTS")
+    throw new CliError("not_found", failure.message, {
+      hint: "Ask in different words, or read `gauge instructions --list` and `gauge <command> --help`.",
+    });
   const results = answerSchema.safeParse(body).data?.results ?? [];
   const summary =
     mode === "summarize"
@@ -125,10 +156,7 @@ async function ask(question: string, mode: Mode): Promise<Answer> {
       : undefined;
   if (!summary) {
     const pages = pagePassages(results);
-    const passages =
-      mode === "list"
-        ? pages.flat()
-        : pages.slice(0, MAX_FALLBACK_PASSAGES).map(([best]) => best);
+    const passages = mode === "list" ? pages.flat() : closestPassages(pages);
     if (!passages.length)
       throw failed(
         `the response had no ${mode === "list" ? "passages" : "answer"}`,

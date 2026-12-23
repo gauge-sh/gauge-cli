@@ -14,6 +14,8 @@
 - `gauge ask` prints the closest passages with their sources when no written
   answer is available. Before, it failed. In this case, `-o json` returns
   `answer: null` and adds `passages`, each with `title`, `url`, and `text`.
+- `gauge ask` reports a question that matches nothing as `not_found` instead of
+  a network error.
 
 ## 0.39.0 — 2026-12-21
 
