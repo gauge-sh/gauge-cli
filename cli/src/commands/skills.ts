@@ -3,6 +3,13 @@ import type { Command } from "commander";
 import { CliError, createClient } from "../lib/client";
 import { hostedOnly, resolveOrg, resolveOutput } from "../lib/context";
 import { printItems, printJson } from "../lib/output";
+import {
+  formatSize,
+  isLocalSkillPath,
+  localPathHint,
+  readSkillUpload,
+  summarize,
+} from "../lib/skillUpload";
 
 function skillsPath(org: string): string {
   return `/api/v1/orgs/${encodeURIComponent(org)}/skills`;
@@ -81,6 +88,95 @@ export async function buildSkillEditBody(
   return body;
 }
 
+type SkillAddOpts = {
+  as?: string;
+  label?: string;
+  skill?: string;
+  note?: string;
+  track?: boolean;
+};
+
+async function addFromGithub(
+  org: string,
+  reference: string,
+  opts: SkillAddOpts,
+): Promise<skills.AddSkillResponse> {
+  const hint = localPathHint(reference);
+  // A GitHub reference always has a slash between owner and repo.
+  if (hint && !reference.replace(/\/+$/, "").includes("/"))
+    throw new CliError(
+      "usage",
+      `"${reference}" is not a GitHub reference (owner/repo)`,
+      { hint },
+    );
+  try {
+    return await createClient().post<skills.AddSkillResponse>(skillsPath(org), {
+      reference,
+      handle: opts.as,
+      label: opts.label,
+      skill: opts.skill,
+      note: opts.note,
+      trackSource: opts.track,
+    });
+  } catch (error) {
+    if (
+      hint &&
+      error instanceof CliError &&
+      ["not_found", "invalid_request", "internal"].includes(error.code)
+    )
+      throw new CliError(error.code, error.message, {
+        hint,
+        needsAccount: error.needsAccount,
+      });
+    throw error;
+  }
+}
+
+async function addFromDisk(
+  org: string,
+  reference: string,
+  opts: SkillAddOpts,
+): Promise<skills.AddSkillResponse> {
+  const upload = await readSkillUpload(reference, opts.as);
+  console.error(
+    `Uploading ${reference}: ${upload.fileCount} file${upload.fileCount === 1 ? "" : "s"}, ${formatSize(upload.size)}`,
+  );
+  if (upload.leftOut.length > 0)
+    console.error(`Not included: ${summarize(upload.leftOut)}`);
+  const form = new FormData();
+  const fields: skills.UploadSkillFields = {
+    handle: opts.as,
+    label: opts.label,
+    note: opts.note,
+  };
+  for (const [key, value] of Object.entries(fields))
+    if (value !== undefined) form.set(key, value);
+  form.set("archive", new Blob([upload.bytes]), upload.fileName);
+  try {
+    return await createClient().post<skills.AddSkillResponse>(
+      `/api/v1/orgs/${encodeURIComponent(org)}/skill-uploads`,
+      form,
+    );
+  } catch (error) {
+    // The API explains its own 404s; a bare one means it has no such endpoint.
+    if (
+      error instanceof CliError &&
+      error.code === "not_found" &&
+      error.message.startsWith("API request failed")
+    )
+      throw new CliError(
+        "not_found",
+        "This Gauge server doesn't support uploading skills yet.",
+        { hint: "Add the skill from GitHub, or upload it in the web app." },
+      );
+    if (error instanceof CliError && error.code === "conflict")
+      throw new CliError("conflict", error.message, {
+        hint: "Use --as for a different skill name, or --label for a different version label.",
+      });
+    throw error;
+  }
+}
+
 export function register(program: Command): void {
   const group = hostedOnly(program.command("skills"))
     .description("Manage agent skills used by eval and preference runs");
@@ -131,42 +227,60 @@ export function register(program: Command): void {
     });
 
   group
-    .command("add <reference>")
-    .description("Ingest a skill from owner/repo[/skill][#ref] or a GitHub URL")
-    .option("--as <handle>", "the handle (default: the directory basename)")
+    .command("add <source>")
+    .description("Add a skill from GitHub, or from a local folder or archive")
+    .addHelpText(
+      "after",
+      `
+Sources:
+  owner/repo[/skill][#ref]   a GitHub reference, or a github.com URL
+  ./path, ../path, /path, ~/path
+                             a folder containing SKILL.md, or a .zip or
+                             .tar.gz of one
+
+Only a source that starts with ./, ../, / or ~/ is read from disk. owner/repo
+always means GitHub, even when a folder with that name exists.
+
+A folder is uploaded without .git, node_modules and similar files. Symbolic
+links are not followed. Files that may hold secrets, such as .env, stop the
+upload.
+
+Examples:
+  gauge skills add acme/skills/release-notes
+  gauge skills add ./release-notes
+  gauge skills add ./release-notes.zip --as notes --label v2`,
+    )
+    .option(
+      "--as <handle>",
+      "the skill's name (default: its folder or archive name)",
+    )
     .option(
       "--label <label>",
       "version label (a typed label always mints; omitted dedups by digest)",
     )
-    .option("--skill <name>", "select one skill from a source holding several")
+    .option(
+      "--skill <name>",
+      "select one skill from a GitHub source holding several",
+    )
     .option("--note <text>", "note shown on the index")
     .option(
       "--track",
-      "track the source branch for auto re-ingest (reference must name a branch)",
+      "track the GitHub branch for auto re-ingest (reference must name a branch)",
     )
     .action(
-      async (
-        reference: string,
-        opts: {
-          as?: string;
-          label?: string;
-          skill?: string;
-          note?: string;
-          track?: boolean;
-        },
-        cmd: Command,
-      ) => {
+      async (source: string, opts: SkillAddOpts, cmd: Command) => {
+        const local = isLocalSkillPath(source);
+        for (const flag of ["skill", "track"] as const)
+          if (local && opts[flag] !== undefined)
+            throw new CliError(
+              "usage",
+              `--${flag} only works with a GitHub source, not a local path`,
+            );
         const org = await resolveOrg(cmd);
-        const result = await createClient().post<skills.AddSkillResponse>(
-          skillsPath(org),
-          {
-            reference,
-            handle: opts.as,
-            label: opts.label,
-            skill: opts.skill,
-            note: opts.note,
-            trackSource: opts.track,
-          },
+        const result = await (local ? addFromDisk : addFromGithub)(
+          org,
+          source,
+          opts,
         );
         if (resolveOutput(cmd) === "json") {
           printJson(result);

@@ -89,6 +89,15 @@ export const addSkillResponseSchema = z.object({
 });
 export type AddSkillResponse = z.infer<typeof addSkillResponseSchema>;
 
+export const uploadSkillFieldsSchema = z
+  .object({
+    handle: skillHandleSchema.optional(),
+    label: z.string().min(1).max(120).optional(),
+    note: z.string().max(2000).optional(),
+  })
+  .strict();
+export type UploadSkillFields = z.infer<typeof uploadSkillFieldsSchema>;
+
 export const updateSkillBodySchema = z.object({
   name: skillHandleSchema.optional(),
   note: z.string().max(2000).nullish(),

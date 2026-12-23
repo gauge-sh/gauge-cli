@@ -1154,6 +1154,21 @@ The stored configuration stays unchanged.
 `gauge run status <request-id>` prints a launch request's progress and
 per-session results once, without waiting.
 
+## Add skills (hosted)
+
+```sh
+gauge skills add acme/skills/release-notes#main   # from GitHub
+gauge skills add ./release-notes                  # a folder with SKILL.md
+gauge skills add ./release-notes.zip --as notes   # a .zip or .tar.gz
+```
+
+A source is read from disk only when it starts with `./`, `../`, `/` or `~/`.
+`owner/repo` always means GitHub. Adding the same content again without
+`--label` changes nothing, and adding changed content under the same folder or
+archive name adds a version. A folder is uploaded without `.git`, `node_modules` and symbolic
+links. The upload stops if a file may hold secrets, such as `.env` or a private
+key.
+
 ## Models, reports, and scripting
 
 Use `gauge models list` before pinning models. It reads the organization's live
