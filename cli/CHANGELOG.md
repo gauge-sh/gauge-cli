@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed
+
+- `gauge ask` prints the closest passages with their sources when no written
+  answer is available. Before, it failed. In this case, `-o json` returns
+  `answer: null` and adds `passages`, each with `title`, `url`, and `text`.
+
 ## 0.39.0 — 2026-12-21
 
 ### Added

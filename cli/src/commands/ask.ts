@@ -9,16 +9,55 @@ import { USER_AGENT } from "../version";
 export const ASK_URL = "https://www.withgauge.com/ask";
 
 const TIMEOUT_MS = 60_000;
+const MAX_PASSAGES = 3;
 
 const summarySchema = z.object({
   "@type": z.literal("SearchSummary"),
   text: z.string().min(1),
   grounding: z.object({ citations: z.array(z.string()) }).optional(),
 });
+const pageSchema = z.object({
+  "@type": z.literal("WebPage"),
+  url: z.string().min(1),
+  name: z.string(),
+  grounding: z.object({
+    evidence: z.array(z.object({ text: z.string() })),
+  }),
+});
 const answerSchema = z.object({ results: z.array(z.unknown()) });
 const failureSchema = z.object({ error: z.object({ message: z.string() }) });
 
-export type Answer = { answer: string; sources: string[] };
+export type Passage = { title: string; url: string; text: string };
+export type Answer =
+  | { answer: string; sources: string[] }
+  | { answer: null; sources: string[]; passages: Passage[] };
+
+function topPassages(results: unknown[]): Passage[] {
+  return results
+    .flatMap((result) => {
+      const page = pageSchema.safeParse(result).data;
+      const text = page?.grounding.evidence[0]?.text.trim();
+      return page && text ? [{ title: page.name, url: page.url, text }] : [];
+    })
+    .slice(0, MAX_PASSAGES);
+}
+
+function formatAnswer(result: Answer): string {
+  if (result.answer === null)
+    return [
+      "No written answer was available. These are the closest passages from the docs and website:",
+      ...result.passages.map(
+        ({ title, url, text }, i) =>
+          `[${i + 1}] ${title || url}\nSource: ${url}\n\n${text}`,
+      ),
+    ].join("\n\n");
+  return [
+    result.answer,
+    ...(result.sources.length
+      ? ["", "Sources:", ...result.sources.map((url) => `- ${url}`)]
+      : []),
+  ].join("\n");
+}
 
 async function ask(question: string): Promise<Answer> {
   const failed = (reason: string) =>
@@ -65,11 +104,19 @@ async function ask(question: string): Promise<Answer> {
     if (res.status === 400 && message) throw new CliError("usage", message);
     throw failed(message ?? `HTTP ${res.status}`);
   }
-  const summary = answerSchema
-    .safeParse(body)
-    .data?.results.map((result) => summarySchema.safeParse(result).data)
+  const results = answerSchema.safeParse(body).data?.results ?? [];
+  const summary = results
+    .map((result) => summarySchema.safeParse(result).data)
     .find((result) => result !== undefined);
-  if (!summary) throw failed("the response had no answer");
+  if (!summary) {
+    const passages = topPassages(results);
+    if (!passages.length) throw failed("the response had no answer");
+    return {
+      answer: null,
+      sources: [...new Set(passages.map(({ url }) => url))],
+      passages,
+    };
+  }
   return {
     answer: summary.text.trim(),
     sources: [...new Set(summary.grounding?.citations ?? [])],
@@ -97,13 +144,6 @@ export function register(program: Command): void {
         printJson(result);
         return;
       }
-      console.log(
-        [
-          result.answer,
-          ...(result.sources.length
-            ? ["", "Sources:", ...result.sources.map((url) => `- ${url}`)]
-            : []),
-        ].join("\n"),
-      );
+      console.log(formatAnswer(result));
     });
 }

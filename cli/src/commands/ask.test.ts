@@ -17,6 +17,22 @@ const answered = reply([
   },
 ]);
 
+const page = (name: string, ...texts: string[]) => ({
+  "@type": "WebPage",
+  url: `https://docs.withgauge.com/${name}`,
+  name,
+  description: texts[0] ?? "",
+  score: 0.9,
+  grounding: {
+    evidence: texts.map((text) => ({
+      url: `https://docs.withgauge.com/${name}`,
+      name,
+      section: name,
+      text,
+    })),
+  },
+});
+
 async function ask(
   t: TestContext,
   args: string[],
@@ -83,6 +99,63 @@ describe("gauge ask", () => {
     assert.equal(stdout, "I do not know.");
   });
 
+  it("prints the top passages when there is no written answer", async (t) => {
+    const { stdout, error } = await ask(
+      t,
+      ["cancel a run"],
+      reply([
+        page("a", "First.", "Second."),
+        page("empty"),
+        page("b", "Third."),
+        page("c", "Fourth."),
+        page("d", "Fifth."),
+      ]),
+    );
+    assert.equal(error, undefined);
+    assert.equal(
+      stdout,
+      [
+        "No written answer was available. These are the closest passages from the docs and website:",
+        "[1] a\nSource: https://docs.withgauge.com/a",
+        "First.",
+        "[2] b\nSource: https://docs.withgauge.com/b",
+        "Third.",
+        "[3] c\nSource: https://docs.withgauge.com/c",
+        "Fourth.",
+      ].join("\n\n"),
+    );
+  });
+
+  it("prints passages as JSON with a null answer", async (t) => {
+    const { stdout } = await ask(
+      t,
+      ["cancel a run", "-o", "json"],
+      reply([page("a", "First.")]),
+    );
+    const url = "https://docs.withgauge.com/a";
+    assert.deepEqual(JSON.parse(stdout), {
+      answer: null,
+      sources: [url],
+      passages: [{ title: "a", url, text: "First." }],
+    });
+  });
+
+  it("does not print passages when the answer is that nothing was found", async (t) => {
+    const { stdout } = await ask(
+      t,
+      ["pizza"],
+      reply([
+        {
+          "@type": "SearchSummary",
+          text: "I could not find that.",
+          grounding: { citations: [], evidence: [] },
+        },
+        page("a", "First."),
+      ]),
+    );
+    assert.equal(stdout, "I could not find that.");
+  });
+
   it("rejects an empty question without a request", async (t) => {
     const { requests, error } = await ask(t, [" "]);
     assert.ok(error instanceof CliError);
@@ -104,6 +177,7 @@ describe("gauge ask", () => {
       [() => new Response("down", { status: 503 }), /HTTP 503/],
       [() => new Response("<html>"), /no answer/],
       [reply([]), /no answer/],
+      [reply([page("empty")]), /no answer/],
     ] as const) {
       const { error, stdout } = await ask(t, ["q"], respond);
       t.mock.restoreAll();
