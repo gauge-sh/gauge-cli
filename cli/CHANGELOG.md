@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.40.0 — 2026-12-23
+
 ### Added
 
 - `gauge ask --mode list` returns the top matching passages with their sources
