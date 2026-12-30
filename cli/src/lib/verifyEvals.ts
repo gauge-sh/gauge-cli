@@ -87,6 +87,30 @@ export function rootDirectory(cwd: string): string {
   return findWorkspace(cwd) ?? resolve(cwd);
 }
 
+export function selectCasePaths(
+  paths: string[],
+  configured: string[],
+  { root, cwd, files }: { root: string; cwd: string; files?: string[] },
+): string[] {
+  if (!files?.length)
+    return matchInputPaths(paths, configured, { allowEmptySelection: true });
+  const patterns = files.map((file) => {
+    const path = relative(root, resolve(cwd, file));
+    if (
+      !path ||
+      path === ".." ||
+      path.startsWith(`..${sep}`) ||
+      isAbsolute(path)
+    )
+      throw new CliError(
+        "usage",
+        "Case paths must be inside the definition directory",
+      );
+    return path.split(sep).join("/");
+  });
+  return matchInputPaths(paths, patterns);
+}
+
 function regularFile(root: string, path: string): boolean {
   const full = join(root, path);
   try {
@@ -488,7 +512,7 @@ function inputChecks(
 
 export function verifyEvals(
   cwd = process.cwd(),
-  { local = false }: { local?: boolean } = {},
+  { local = false, files: caseFiles }: { local?: boolean; files?: string[] } = {},
 ): EvalVerification {
   const root = rootDirectory(cwd);
   const result: EvalVerification = {
@@ -542,8 +566,9 @@ export function verifyEvals(
     else
       result.info.push({
         id: "config-file-absent",
-        detail:
-          "Optional gauge.json is absent; using default case discovery and no inputs",
+        detail: caseFiles?.length
+          ? "Optional gauge.json is absent; using explicit case files and no inputs"
+          : "Optional gauge.json is absent; using default case discovery and no inputs",
       });
   } catch (error) {
     result.global.push(check("configuration", "no", message(error)));
@@ -573,8 +598,10 @@ export function verifyEvals(
   }
   if (config.success) {
     try {
-      const paths = matchInputPaths(files, config.data.cases, {
-        allowEmptySelection: true,
+      const paths = selectCasePaths(files, config.data.cases, {
+        root,
+        cwd,
+        files: caseFiles,
       });
       if (paths.length > 20 || paths.some((path) => !path.endsWith(".md")))
         throw new Error("Expected at most 20 Markdown cases");

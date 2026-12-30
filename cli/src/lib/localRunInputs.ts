@@ -6,7 +6,6 @@ import { tmpdir } from "node:os";
 import {
   basename,
   dirname,
-  isAbsolute,
   join,
   relative,
   resolve,
@@ -43,6 +42,7 @@ import {
   message,
   read,
   rootDirectory,
+  selectCasePaths,
   skippedInputEntry,
   workingFiles,
 } from "./verifyEvals";
@@ -340,29 +340,9 @@ export async function loadLocalRunDefinition(
         { hint: "Run `gauge run --verify` for each problem." },
       );
     }
-    const patterns = spec
-      ? []
-      : files.length
-        ? files.map((file) => {
-            const path = relative(root, resolve(cwd, file));
-            if (
-              !path ||
-              path === ".." ||
-              path.startsWith(`..${sep}`) ||
-              isAbsolute(path)
-            )
-              throw new CliError(
-                "usage",
-                "Case paths must be inside the definition directory",
-              );
-            return path.split(sep).join("/");
-          })
-        : config.cases;
     const cases = spec
       ? []
-      : files.length
-        ? matchInputPaths(paths, patterns)
-        : matchInputPaths(paths, patterns, { allowEmptySelection: true });
+      : selectCasePaths(paths, config.cases, { root, cwd, files });
     if (!spec && cases.length === 0) throw noCasesError();
     if (cases.length > 20 || cases.some((path) => !path.endsWith(".md")))
       throw new CliError("usage", "Expected 1–20 Markdown cases");
