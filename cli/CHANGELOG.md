@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- `gauge query --dataset website_agent` reports on questions sent to your
+  website agent: queries, unanswered questions, errors, and latency, grouped by
+  question, site, response type, and more.
+- `gauge query --dataset agent_traffic` reports on requests from AI agents and
+  crawlers to your sites, grouped by page, agent, provider, status code, and
+  more. Both datasets work without `--hosted`.
+
 ## 0.40.0 — 2026-12-23
 
 ### Added
