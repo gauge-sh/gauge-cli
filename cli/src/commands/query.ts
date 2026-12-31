@@ -323,7 +323,7 @@ export function register(program: Command): void {
 Examples:
   Questions your website agent could not answer, last 7 days:
     gauge query --dataset website_agent -d question -m queries,unanswered --order-by unanswered:desc --last-days 7
-  Response time for passages and written summaries:
+  Response time for excerpts and LLM summaries:
     gauge query --dataset website_agent -d response -m queries,p50_latency_ms
   Pages where AI agents and crawlers get a 404:
     gauge query --dataset agent_traffic -d host,path -m requests --where "status=404"
