@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.41.0 — 2026-12-31
+
 ### Added
 
 - `gauge query --dataset website_agent` reports on questions sent to your
