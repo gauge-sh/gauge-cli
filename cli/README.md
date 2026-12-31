@@ -1188,10 +1188,11 @@ gauge query --dataset website_agent -d response -m queries,p50_latency_ms
 gauge query --dataset agent_traffic -d host,path -m requests --where "status=404"
 ```
 
-Both read the last 30 days unless you pass `--since` or `--last-days`, and dates
-are UTC. Narrow them with `--where`; run filters such as `--eval` and `--agent`
-do not apply. List their fields with `gauge query fields --dataset <name>`.
-`agent_traffic` leaves out background requests, such as site icons and framework assets.
+Unless you pass `--since` or `--last-days`, `website_agent` reads the last 30
+days and `agent_traffic` the last 7. Dates are UTC. Narrow them with `--where`;
+run filters such as `--eval` and `--agent` do not apply. List their fields with
+`gauge query fields --dataset <name>`. `agent_traffic` leaves out background
+requests, such as site icons and framework assets.
 Add `--json '{"filters":{"includeBackground":true}}'` to count them.
 
 Findings queries use the current published analysis, so reanalysis is not double

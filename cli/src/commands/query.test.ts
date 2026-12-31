@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { Command } from "commander";
 import { register } from "./query";
 import { openLocalStore } from "../lib/localStore";
@@ -185,6 +187,57 @@ test("website datasets read hosted Gauge without --hosted, and refuse --local", 
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
     process.chdir(cwd);
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("website dataset errors name the real problem, not local mode", async () => {
+  const root = mkdtempSync(join(tmpdir(), "gauge-query-errors-"));
+  const cli = fileURLToPath(new URL("../../", import.meta.url));
+  const org = "00000000-0000-4000-8000-000000000001";
+  const messageFor = (...args: string[]) =>
+    new Promise<string>((resolve, reject) => {
+      execFile(
+        join(cli, "node_modules/.bin/tsx"),
+        [
+          "--tsconfig",
+          join(cli, "tsconfig.json"),
+          join(cli, "src/index.ts"),
+          "query",
+          ...args,
+          "-o",
+          "json",
+        ],
+        {
+          cwd: root,
+          env: {
+            ...process.env,
+            XDG_CONFIG_HOME: root,
+            GAUGE_API_TOKEN: "",
+            GAUGE_API_URL: "http://127.0.0.1:1",
+            GAUGE_TELEMETRY_DISABLED: "1",
+          },
+          timeout: 30_000,
+        },
+        (_error, _stdout, stderr) => {
+          try {
+            resolve(JSON.parse(stderr).error.message);
+          } catch {
+            reject(new Error(`Unexpected output: ${stderr}`));
+          }
+        },
+      );
+    });
+  const query = ["--dataset", "website_agent", "-m", "queries"];
+  try {
+    assert.match(
+      await messageFor("--local", ...query),
+      /only available from hosted Gauge. Remove --local/,
+    );
+    assert.match(await messageFor(...query), /No organization selected/);
+    for (const args of [query, ["fields", "--dataset", "agent_traffic"]])
+      assert.match(await messageFor("--org", org, ...args), /Not logged in/);
+  } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });

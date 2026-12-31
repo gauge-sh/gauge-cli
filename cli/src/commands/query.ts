@@ -23,8 +23,12 @@ function queryMode(command: Command, dataset?: string): Mode {
     throw new CliError(
       "usage",
       `Dataset "${dataset}" is only available from hosted Gauge. Remove --local.`,
-      { needsAccount: true },
     );
+  // Run as if --hosted was passed, so a sign-in or organization error is
+  // reported as itself and not as a local mode error.
+  let root = command;
+  while (root.parent) root = root.parent;
+  root.setOptionValue("hosted", true);
   return "hosted";
 }
 
