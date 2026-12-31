@@ -1174,6 +1174,27 @@ gauge query --hosted --dataset findings --dimensions kind,effect --metrics findi
 gauge query search "authentication failed" --eval <id> --local
 ```
 
+Two datasets describe your website instead of your runs. They always read hosted
+Gauge, so they work without `--hosted`:
+
+- `website_agent`: questions sent to your website agent, with unanswered
+  questions, errors, and latency.
+- `agent_traffic`: requests from AI agents and crawlers to your sites, from your
+  connected log drains, with status codes.
+
+```sh
+gauge query --dataset website_agent -d question -m queries,unanswered --order-by unanswered:desc --last-days 7
+gauge query --dataset website_agent -d response -m queries,p50_latency_ms
+gauge query --dataset agent_traffic -d host,path -m requests --where "status=404"
+```
+
+Unless you pass `--since` or `--last-days`, `website_agent` reads the last 30
+days and `agent_traffic` the last 7. Dates are UTC. Narrow them with `--where`;
+run filters such as `--eval` and `--agent` do not apply. List their fields with
+`gauge query fields --dataset <name>`. `agent_traffic` leaves out background
+requests, such as site icons and framework assets.
+Add `--json '{"filters":{"includeBackground":true}}'` to count them.
+
 Findings queries use the current published analysis, so reanalysis is not double
 counted. `finding_count` counts findings; `affected_runs` counts distinct runs.
 Missing analysis differs from an analyzed run with no findings. Transcript search

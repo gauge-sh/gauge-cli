@@ -3,7 +3,7 @@ import type { Command } from "commander";
 import { join } from "node:path";
 import { CliError, createClient } from "../lib/client";
 import { resolveOrg, resolveOutput } from "../lib/context";
-import { gaugeState } from "../lib/gaugeState";
+import { gaugeState, type Mode } from "../lib/gaugeState";
 import { localQueryMetadata, queryLocal } from "../lib/localQuery";
 import { searchLocalTranscripts } from "../lib/localSearch";
 import { parseSince } from "../lib/localRuns";
@@ -11,6 +11,26 @@ import { printItems, printJson } from "../lib/output";
 
 type QuerySpec = query.QuerySpecInput;
 type WhereClause = query.WhereClause;
+
+/** Datasets about your website rather than your runs. Only hosted Gauge has
+ *  them, so they work without --hosted. */
+const WEBSITE_DATASETS: readonly string[] = ["website_agent", "agent_traffic"];
+
+function queryMode(command: Command, dataset?: string): Mode {
+  const { mode, source } = gaugeState(command);
+  if (!dataset || !WEBSITE_DATASETS.includes(dataset)) return mode;
+  if (mode === "local" && source === "flag")
+    throw new CliError(
+      "usage",
+      `Dataset "${dataset}" is only available from hosted Gauge. Remove --local.`,
+    );
+  // Run as if --hosted was passed, so a sign-in or organization error is
+  // reported as itself and not as a local mode error.
+  let root = command;
+  while (root.parent) root = root.parent;
+  root.setOptionValue("hosted", true);
+  return "hosted";
+}
 
 const collect = (value: string, prev: string[] = []): string[] => [
   ...prev,
@@ -191,9 +211,8 @@ export function noteFreshness(f: stats.StatsFreshness): void {
 async function runQuery(command: Command, opts: QueryOpts): Promise<void> {
   const output = resolveOutput(command);
   const spec = await buildSpec(opts);
-  const state = gaugeState(command);
   const res =
-    state.mode === "local"
+    queryMode(command, spec.dataset) === "local"
       ? queryLocal(localDirectory(command), spec)
       : await createClient().post<query.QueryResponse>(
           `/api/v1/orgs/${encodeURIComponent(await resolveOrg(command))}/query`,
@@ -224,6 +243,10 @@ async function runQuery(command: Command, opts: QueryOpts): Promise<void> {
     res.columns.map((c) => ({ key: c.key })),
   );
   noteFreshness(res.freshness);
+  if ("dateRange" in res && res.dateRange) {
+    const { since, until } = res.dateRange as { since: string; until: string };
+    console.error(`Dates (UTC): ${since} to ${until}`);
+  }
   if ("analysisCoverage" in res && res.analysisCoverage) {
     const coverage = res.analysisCoverage as {
       sessions: number;
@@ -242,8 +265,9 @@ async function showMetadata(
   dataset?: string,
 ): Promise<void> {
   const output = resolveOutput(command);
+  const backend = queryMode(command, dataset);
   const meta =
-    gaugeState(command).mode === "local"
+    backend === "local"
       ? localQueryMetadata()
       : await createClient().get<query.MetadataResponse>(
           `/api/v1/orgs/${encodeURIComponent(await resolveOrg(command))}/query/metadata`,
@@ -258,6 +282,10 @@ async function showMetadata(
       meta.datasets.map((d) => ({ dataset: d.name, grain: d.grain })),
       "table",
     );
+    if (backend === "local")
+      console.error(
+        "Hosted Gauge has more datasets, including website_agent and agent_traffic. List them with `gauge query datasets --hosted`.",
+      );
     return;
   }
 
@@ -291,7 +319,19 @@ export function register(program: Command): void {
   const group = program
     .command("query")
     .description(
-      "Query local runs and findings or hosted analytics; discover backend capabilities",
+      "Query local runs and findings, or hosted analytics, website agent questions and agent traffic",
+    )
+    .addHelpText(
+      "after",
+      `
+Examples:
+  Questions your website agent could not answer, last 7 days:
+    gauge query --dataset website_agent -d question -m queries,unanswered --order-by unanswered:desc --last-days 7
+  Response time for excerpts and LLM summaries:
+    gauge query --dataset website_agent -d response -m queries,p50_latency_ms
+  Pages where AI agents and crawlers get a 404:
+    gauge query --dataset agent_traffic -d host,path -m requests --where "status=404"
+`,
     );
 
   group
@@ -305,7 +345,7 @@ export function register(program: Command): void {
     )
     .option(
       "--dataset <name>",
-      "dataset name (local: runs | findings; use query datasets for hosted capabilities)",
+      "dataset name (local: runs | findings; always hosted: website_agent | agent_traffic; use query datasets --hosted for the rest)",
     )
     .option("-d, --dimensions <names>", "comma-separated GROUP BY dimensions")
     .option("-m, --metrics <names>", "comma-separated metrics (at least one)")

@@ -12,6 +12,8 @@ export const DATASETS = [
   "files",
   "tokens",
   "brand_rollup",
+  "website_agent",
+  "agent_traffic",
 ] as const;
 export const datasetSchema = z.enum(DATASETS);
 export type Dataset = z.infer<typeof datasetSchema>;
@@ -64,6 +66,7 @@ export const queryFiltersSchema = z
     scenario: z.array(z.string()),
     experiment: z.array(z.string()),
     branded: z.boolean(),
+    includeBackground: z.boolean(),
   })
   .partial();
 export type QueryFilters = z.infer<typeof queryFiltersSchema>;
@@ -121,6 +124,7 @@ export const queryResponseSchema = z.object({
   rows: z.array(queryRowSchema),
   sql: z.string().optional(),
   freshness: statsFreshnessSchema,
+  dateRange: z.object({ since: z.string(), until: z.string() }).optional(),
   analysisCoverage: z
     .object({
       sessions: z.number().int().nonnegative(),
