@@ -354,14 +354,17 @@ Check your setup, then preview and run the current working-tree cases and inputs
 
 ```sh
 gauge run --verify              # local; includes uncommitted working-tree edits
+gauge run --verify --files 'manual/*.md'
 gauge run --verify -o json      # versioned global/per-input yes/no/unknown checklist
 gauge run --dry-run
 gauge run --yes
 gauge run wait <request-id> -o json
 ```
 
-Cases default to `gauge-cases/**/*.md`. `--files` accepts quoted paths/globs and overrides
-that convention for `--dry-run` and `run`. Interactive CLI launches snapshot current
+Cases default to `gauge-cases/**/*.md`. For verification, preview, or launch,
+`--files` overrides the configured case patterns. Paths and quoted globs are relative
+to the current directory. Each must match a file inside the workspace.
+Interactive CLI launches snapshot current
 working-tree definitions in either backend, including uncommitted edits. Selected
 filesystem inputs are packaged for local execution or hosted upload; explicit remote
 artifacts retain their declared source. GitHub checks fetch committed definitions.

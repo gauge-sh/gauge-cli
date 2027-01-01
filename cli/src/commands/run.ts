@@ -799,7 +799,6 @@ async function launch(cmd: Command, opts: LaunchOpts): Promise<void> {
     const extra = [
       source,
       opts.dryRun && "--dry-run",
-      opts.files !== undefined && "--files",
       opts.input.length > 0 && "--input",
     ].filter(Boolean);
     if (extra.length > 0)
@@ -808,6 +807,7 @@ async function launch(cmd: Command, opts: LaunchOpts): Promise<void> {
         `--verify checks the eval files in this repo; drop ${extra.join(", ")}`,
       );
     const result = verifyEvals(undefined, {
+      files: opts.files,
       local: gaugeState(cmd).mode === "local",
     });
     if (resolveOutput(cmd) === "json") printJson(result);

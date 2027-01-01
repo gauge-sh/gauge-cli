@@ -331,6 +331,29 @@ test("reads working changes and untracked cases from repository root without ori
   );
 });
 
+test("explicit cases override discovery and resolve from the current directory", (t) => {
+  const f = fixture(t);
+  f.write("gauge.json", { cases: ["auto/*.md"] });
+  f.write("auto/bad.md", markdown("[missing]"));
+  f.write("manual/one.md", markdown());
+  f.write("manual/two.md", markdown());
+  const cwd = join(f.root, "manual");
+  const report = verifyEvals(cwd, { files: ["*.md", "one.md"] });
+  assert.equal(report.status, "passed");
+  assert.equal(report.facts.caseCount, 2);
+  assert.deepEqual(
+    report.global.filter((c) => c.id.startsWith("case.")).map((c) => c.id),
+    ["case.manual/one.md", "case.manual/two.md"],
+  );
+  for (const file of ["missing.md", "../../outside.md", "../gauge.json"]) {
+    const failed = verifyEvals(cwd, { files: [file] });
+    assert.equal(
+      failed.global.find((c) => c.id === "case-discovery")?.state,
+      "no",
+    );
+  }
+});
+
 test("returns a structured failure for malformed JSON", (t) => {
   const f = fixture(t);
   f.write("gauge.json", "{not json");
@@ -576,12 +599,12 @@ test("command prints one JSON report local and exits 1 only for definite no", as
   t.mock.method(globalThis, "fetch", () => {
     throw new Error("Must remain local");
   });
-  const run = async () => {
+  const run = async (...args: string[]) => {
     const command = new Command()
       .option("-o, --output <format>")
       .option("--hosted", "hosted", true);
     register(command);
-    await command.parseAsync(["run", "--verify", "-o", "json"], {
+    await command.parseAsync(["run", "--verify", "-o", "json", ...args], {
       from: "user",
     });
   };
@@ -618,6 +641,19 @@ test("command prints one JSON report local and exits 1 only for definite no", as
   assert.equal(JSON.parse(output[2]).summary.no, 1);
   assert.equal(JSON.parse(output[2]).status, "failed");
   assert.equal(JSON.parse(output[2]).facts.caseCount, null);
+
+  process.exitCode = 0;
+  f.write("gauge.json", {});
+  f.write("manual/bad.md", markdown("[missing]"));
+  await run("--files", "manual/*.md");
+  assert.equal(process.exitCode, 1);
+  assert.equal(output.length, 4);
+  const selected = JSON.parse(output[3]) as EvalVerification;
+  assert.equal(selected.facts.caseCount, 1);
+  assert.equal(
+    selected.global.find((c) => c.id === "case.manual/bad.md")?.state,
+    "no",
+  );
 });
 
 test("console output separates information from checks and states static scope", (t) => {
